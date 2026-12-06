@@ -1,0 +1,26 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies & builds
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.turbo/
+.vercel/
+
+# large raw data (commit scripts + small summaries only)
+data/raw/
+research/**/raw/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
