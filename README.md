@@ -53,7 +53,7 @@ flowchart LR
 ### The protocol (four rules, all tested)
 | Rule | What it defines | Code |
 |---|---|---|
-| **P1 · Q-READY Record** | ENS text records `pq.alg`, `pq.pubkey` (keccak256 of the ML-DSA key), `pq.pubkey.uri`, `pq.epoch`, `pq.rotation`, `pq.score` | [`ens.ts`](packages/core/src/ens.ts) |
+| **P1 · Q-READY Record** | ENS text records `pq.alg`, `pq.pubkey` (keccak256 of the ML-DSA key), `pq.pubkey.uri`, `pq.epoch`, `pq.rotation`, `pq.score`. A bare address without ENS records is recognized by its signed rotation on HCS | [`ens.ts`](packages/core/src/ens.ts) |
 | **P2 · Epoch Rotation Statement** | Canonical bytes signed by the old key (authorizes) and the new ML-DSA-65 key (proves possession): nobody can hijack a migration with only one of them | [`rotation.ts`](packages/core/src/rotation.ts) |
 | **P3 · Readiness Score** | Base 35; exposed key −35; money at risk up to −20; PQ TLS +10; Q-READY +30; verified rotation +15; GATE +10. Anyone can recompute it | [`score.ts`](packages/core/src/score.ts) |
 | **P4 · Gate Policy** | "Only pay Q-READY counterparties", enforced on-chain | [`gate.ts`](packages/core/src/gate.ts) |

@@ -3,7 +3,7 @@
 // (personal_sign, no gas), a fresh ML-DSA-65 key generated here signs it too, and /api/migrate publishes it on HCS.
 // Deep imports keep the Hedera SDK out of the browser bundle (the core index pulls it in).
 import { useState } from "react";
-import { bytesToHex, createWalletClient, custom, getAddress, isAddress, type Address, type EIP1193Provider, type LocalAccount } from "viem";
+import { bytesToHex, createWalletClient, custom, formatEther, getAddress, hexToBigInt, isAddress, type Address, type EIP1193Provider, type Hex, type LocalAccount } from "viem";
 import { generatePqKeys, PQ_ALG, pqPubkeyHash, type PqKeys } from "@qepoch/core/src/pq.ts";
 import { signRotation, verifyRotation, type SignedRotation } from "@qepoch/core/src/rotation.ts";
 import { useI18n } from "../../lib/i18n";
@@ -11,6 +11,7 @@ import { useI18n } from "../../lib/i18n";
 type Published = { topic: string; newPqPubkeyUri: string; rotationUri: string; records: { key: string; value: string }[] };
 const ENS_APP = "https://sepolia.app.ens.domains";
 const eth = () => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
+const CHAINS: Record<number, string> = { 1: "Ethereum", 11155111: "Sepolia", 8453: "Base", 84532: "Base Sepolia", 10: "Optimism", 42161: "Arbitrum", 137: "Polygon", 296: "Hedera testnet" };
 
 /** A viem LocalAccount whose signMessage goes to the browser wallet (all ecdsaSign needs). */
 function walletAccount(address: Address): LocalAccount {
@@ -21,6 +22,7 @@ function walletAccount(address: Address): LocalAccount {
 export function Migrate() {
   const { t } = useI18n();
   const [addr, setAddr] = useState<Address | null>(null);
+  const [wallet, setWallet] = useState<{ chain: string; balance: string } | null>(null);
   const [agent, setAgent] = useState("");
   const [payout, setPayout] = useState("");
   const [pq, setPq] = useState<{ keys: PqKeys; seed: Uint8Array } | null>(null);
@@ -47,6 +49,12 @@ export function Migrate() {
       if (!eth()) throw new Error(t("mig.nowallet"));
       const [a] = await createWalletClient({ transport: custom(eth()!) }).requestAddresses();
       setAddr(getAddress(a));
+      const [chainId, bal] = await Promise.all([
+        eth()!.request({ method: "eth_chainId" }) as Promise<Hex>,
+        eth()!.request({ method: "eth_getBalance", params: [a, "latest"] }) as Promise<Hex>,
+      ]);
+      const id = Number(chainId);
+      setWallet({ chain: CHAINS[id] ?? `chain ${id}`, balance: `${Number(formatEther(hexToBigInt(bal))).toFixed(4)} ${id === 296 ? "HBAR" : "ETH"}` });
       setAgent((v) => v || getAddress(a));
       setPayout((v) => v || getAddress(a));
     });
@@ -103,7 +111,19 @@ export function Migrate() {
         <div className="mig-body">
           <h3>{t("mig.s1")}</h3>
           {addr ? (
-            <div className="mono ok-line">✓ {addr}</div>
+            <>
+              <div className="mono ok-line">✓ {addr}</div>
+              {wallet && (
+                <div className="wallet-chips">
+                  <span>
+                    {t("mig.network")} <b>{wallet.chain}</b>
+                  </span>
+                  <span>
+                    {t("mig.balance")} <b>{wallet.balance}</b>
+                  </span>
+                </div>
+              )}
+            </>
           ) : (
             <div className="mig-cta">
               <div>
@@ -177,6 +197,7 @@ export function Migrate() {
           )}
           {pub && (
             <div className="mig-done">
+              <p className="fine">{t("mig.free")}</p>
               <p>{t("mig.done")}</p>
               <table className="records mono">
                 <tbody>
@@ -189,6 +210,7 @@ export function Migrate() {
                 </tbody>
               </table>
               <div className="links">
+                <a href={`/?q=${encodeURIComponent(isName ? agent.trim() : addr!)}#scanner`}>{t("mig.rescan")}</a>
                 <a href={`https://hashscan.io/testnet/topic/${pub.topic}/messages`} target="_blank" rel="noreferrer">
                   HashScan ↗
                 </a>

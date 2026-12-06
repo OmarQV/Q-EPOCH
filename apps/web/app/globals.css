@@ -358,3 +358,6 @@ body { overflow-x: clip; }
 .nav { gap: 18px; }
 .nav-links { gap: 16px; }
 @media (max-width: 1150px) { .nav-links { display: none; } .lang { margin-left: auto; } }
+.wallet-chips { display: flex; gap: 8px; flex-wrap: wrap; animation: rise 0.4s both; }
+.wallet-chips span { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--lime-soft); border: 1px solid var(--green-2); color: var(--ink-2); }
+.wallet-chips b { color: var(--ink); }

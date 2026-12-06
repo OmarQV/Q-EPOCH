@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { isAddress } from "viem";
 import { LangToggle, T } from "../../lib/i18n";
+import { Term } from "../components/Term";
 
 // Shows how to buy a scan. The scan itself is the paid x402 endpoint; this page never runs it for free.
 export default async function ScanPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -22,13 +23,12 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
       </h1>
       {valid ? (
         <div className="scan-box">
-          <p><T k="scanp.sells" /></p>
-          <div className="term">
-            <div className="term-bar"><i /><i /><i /><span className="mono">terminal</span></div>
-            <pre className="mono">pnpm pay-scan &quot;{url}&quot;</pre>
-          </div>
+          <p><T k="scanp.sells" /> <T k="scanp.agents" /></p>
+          <p className="fine"><T k="scanp.buy" /></p>
+          <Term title="pnpm · x402 client" code={`pnpm pay-scan "${url}"`} />
+          <p className="fine"><T k="scanp.open" /></p>
+          <Term title="curl" code={`curl -i "${url}"`} />
           <p className="fine"><T k="scanp.after" /></p>
-          <a className="btn-primary" href={url} target="_blank" rel="noreferrer"><T k="scanp.open" /></a>
         </div>
       ) : (
         <p className="bad"><T k="scanp.invalid" /></p>

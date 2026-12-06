@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../lib/i18n";
 
-type Signals = { keyExposed: boolean; exposedUsd: number; pqTls: boolean; qReady: boolean; epoch: number; rotationValid: boolean; gateActive: boolean };
+type Signals = { keyExposed: boolean; exposedUsd: number; pqTls: boolean; qReady: boolean; epoch: number; rotationValid: boolean; gateActive: boolean; keySource?: "ens" | "hcs" | null };
 type Preview = { target: { name?: string; address?: string }; address: string | null; score: number; breakdown: Record<string, number>; signals: Signals };
 
 const MIN_MS = 2600;
@@ -81,6 +81,12 @@ export function Scanner({ examples }: { examples: string[] }) {
   }, [busy, res, err]);
 
   useEffect(() => {
+    const q0 = new URLSearchParams(location.search).get("q");
+    if (q0) scan(q0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!busy) return;
     setStep(0);
     const id = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), MIN_MS / STEPS.length);
@@ -113,7 +119,7 @@ export function Scanner({ examples }: { examples: string[] }) {
         { c: "v", body: <><span className="k">{t("scan.r.address")}</span> <span className="mono">{res!.target.name ? `${res!.target.name} → ` : ""}{res!.address ? short(res!.address) : "—"}</span></> },
         { c: s.qReady ? "v" : "x", body: <><span className="k">{t("scan.r.status")}</span> <span className={`pill ${s.qReady ? "pill-good" : "pill-bad"}`}>{s.qReady ? t("scan.r.ready") : t("scan.r.notready")}</span></> },
         { c: s.keyExposed ? "x" : "v", body: <>{s.keyExposed ? t("scan.r.exposed") : t("scan.r.notexposed")}{s.keyExposed && s.exposedUsd ? <b className="bad"> · ${s.exposedUsd.toLocaleString("en-US")} {t("scan.r.atrisk")}</b> : null}</> },
-        { c: s.qReady ? "v" : "x", body: <>{s.qReady ? `${t("scan.r.pq")} ${s.epoch}` : t("scan.r.nopq")}</> },
+        { c: s.qReady ? "v" : "x", body: <>{s.qReady ? `${t("scan.r.pq")} ${s.epoch}${s.keySource === "hcs" ? ` · ${t("scan.r.onhcs")}` : ""}` : t("scan.r.nopq")}</> },
         { c: s.rotationValid ? "v" : "o", body: <>{s.rotationValid ? t("scan.r.rot") : t("scan.r.norot")}</> },
         { c: s.gateActive ? "v" : "o", body: <>{s.gateActive ? t("scan.r.gate") : t("scan.r.nogate")}</> },
       ]
