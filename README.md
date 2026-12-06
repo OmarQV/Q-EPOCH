@@ -34,10 +34,18 @@ Three modules implement it:
 - **MIGRATE** migrates.
 - **GATE** enforces.
 
-## Sponsors (planned integration)
-- **Hedera:** RADAR is a self-funding agent. It charges for scans via x402, pays for its inputs and keeps its books on HCS.
-- **ENS (Sepolia, ENSv2):** Q-READY text records give each agent an identity that survives key rotations.
-- **Bloxchain (Sepolia):** a governed account where only dual-signed payments to Q-READY targets are allowed. The old key is rejected on-chain.
+## Sponsor integrations (live on testnets)
+- **Hedera:** RADAR is a self-funding agent. It sells scans via x402 (1 HBAR, [`/api/scan`](https://q-epoch.vercel.app/api/scan?name=alice.qepoch.eth)), keeps its books on HCS ([`qepoch-books` 0.0.11761162](https://hashscan.io/testnet/topic/0.0.11761162)) and publishes ML-DSA keys and rotation statements on HCS ([`qepoch-keys` 0.0.11761568](https://hashscan.io/testnet/topic/0.0.11761568)).
+- **ENS (Sepolia, ENSv2):** Q-READY text records on `alice.qepoch.eth`, `bob.qepoch.eth` and `radar.qepoch.eth` give each agent an identity that survives key rotations (`pnpm ens:setup`, `pnpm migrate`).
+- **Bloxchain (Sepolia):** GATE is a `BasicAccount` minted from the official `BasicFactory` ([`0xC2fC…D5cC`](https://sepolia.etherscan.io/address/0xC2fCd4d08B1bAb88113dC62B8318801E4f31D5cC)). The owner is a human guardian. The whitelist for `qepochPay()` is the set of Q-READY ENS names, read live. Only the agent's current-epoch key holds the `QEPOCH_AGENT` signing role (`pnpm gate setup`, `pnpm gate pay <label>`):
+
+| Scene | Result on-chain |
+|---|---|
+| Alice (epoch-2 key) pays `radar.qepoch.eth` (Q-READY) | ✅ [paid](https://sepolia.etherscan.io/tx/0x41ee1f1b813e26eba1047df699904258d0a67abd1e0c7a29df2b2ad7ed88d50f) |
+| Alice pays `bob.qepoch.eth` (not Q-READY) | ❌ `TargetNotWhitelisted` [reverted](https://sepolia.etherscan.io/tx/0xae66b2174c87bae6dfaafdaea8ac3d6610722de9d7baff96c534ac4e6fe03846) |
+| Alice's old epoch-1 key tries to pay | ❌ `SignerNotAuthorized` [reverted](https://sepolia.etherscan.io/tx/0xc69cd589a8d31e15b20ac226711d3e971883a882009d0f0a4fe918151fea1ba3) |
+
+RADAR reads the same role (`hasRole`, a public view) for the score's `gate` signal: Alice scores 90 and Bob scores 35.
 
 ## Repository map
 | Path | Content |

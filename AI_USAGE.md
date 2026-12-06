@@ -7,6 +7,8 @@ ETHGlobal allows AI tools if their use is attributed. This file is updated as th
 |---|---|---|
 | Claude Code (Anthropic) | Research (news, competitor and sponsor docs), the Dec 5 census scripts, specs and planning docs, repo scaffolding, code drafts, tests | `docs/specs/**`, `research/**`, scaffolding commits; see the commit trailers for the rest |
 | Claude Code (Anthropic) | Protocol core (F1): dual signatures, Epoch Rotation Statement, Readiness Score, census module and their tests, from the specs in `docs/specs/`. Field names and the score formula go through team review (F1.5) | `packages/core/src/**`, `packages/core/test/**`, `packages/core/scripts/**`, `data/census-summary.json` |
+| Claude Code (Anthropic) | F2–F4: ENS setup script, Hedera x402 scan endpoint and HCS books, hcs:// documents, MIGRATE flow and script, web app scaffold | `packages/core/src/{ens,books,scan,hcs,migrate}.ts`, `packages/core/scripts/**`, `apps/web/**` |
+| Claude Code (Anthropic) | GATE (F5): Bloxchain integration from the official SDK docs, gate policy helpers and tests, the `pnpm gate` script, RADAR's gate signal | `packages/core/src/gate.ts`, `packages/core/scripts/gate.ts`, `packages/core/test/gate.test.ts`, `apps/web/lib/radar.ts` |
 
 ## Human contributions
 - Product and protocol decisions: problem framing, RADAR / MIGRATE / GATE, Q-READY records, Epoch Rotation Statement, choice of sponsors.
