@@ -1,4 +1,5 @@
 import { GateDemo } from "./components/GateDemo";
+import { McpPanel } from "./components/McpPanel";
 import { Migrate } from "./components/Migrate";
 import { Scanner } from "./components/Scanner";
 import { LangToggle, T } from "../lib/i18n";
@@ -72,6 +73,7 @@ export default async function Home() {
           <a href="#protocol"><T k="nav.protocol" /></a>
         </div>
         <LangToggle />
+        <McpPanel />
         <a className="btn-ghost" href="https://github.com/OmarQV/Q-EPOCH" target="_blank" rel="noreferrer">
           GitHub ↗
         </a>
