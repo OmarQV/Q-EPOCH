@@ -1,19 +1,65 @@
 "use client";
-import { useState } from "react";
+// Free readiness preview. A short "RADAR bot" animation runs while the scan is in flight (at least MIN_MS so
+// every step is readable), then the findings appear one by one.
+import { useEffect, useState } from "react";
+import { useI18n } from "../../lib/i18n";
 
 type Signals = { keyExposed: boolean; exposedUsd: number; pqTls: boolean; qReady: boolean; epoch: number; rotationValid: boolean; gateActive: boolean };
 type Preview = { target: { name?: string; address?: string }; address: string | null; score: number; breakdown: Record<string, number>; signals: Signals };
 
+const MIN_MS = 2600;
+const STEPS = ["scan.s1", "scan.s2", "scan.s3", "scan.s4", "scan.s5"] as const;
 const tone = (s: number) => (s >= 70 ? "good" : s >= 40 ? "warn" : "bad");
+const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-6)}`;
+
+function Bot() {
+  return (
+    <svg viewBox="0 0 120 120" className="bot" aria-hidden>
+      <circle cx="60" cy="60" r="56" className="bot-ring" />
+      <path d="M60 60 L60 4 A56 56 0 0 1 108 32 Z" className="bot-sweep" />
+      <line x1="60" y1="22" x2="60" y2="34" className="bot-stroke" />
+      <circle cx="60" cy="19" r="4" className="bot-led" />
+      <rect x="32" y="34" width="56" height="44" rx="14" className="bot-head" />
+      <rect x="39" y="45" width="42" height="18" rx="9" className="bot-visor" />
+      <g className="bot-eyes">
+        <circle cx="51" cy="54" r="3.6" />
+        <circle cx="69" cy="54" r="3.6" />
+      </g>
+      <rect x="44" y="82" width="32" height="16" rx="6" className="bot-head" />
+      <path d="M48 90 h24" className="bot-stroke" />
+    </svg>
+  );
+}
+
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 900);
+      setN(Math.round(to * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{n}</>;
+}
 
 function Gauge({ score }: { score: number }) {
   const c = 2 * Math.PI * 52;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = setTimeout(() => setShown(score), 50);
+    return () => clearTimeout(id);
+  }, [score]);
   return (
     <svg viewBox="0 0 120 120" className={`gauge t-${tone(score)}`} role="img" aria-label={`score ${score} of 100`}>
       <circle cx="60" cy="60" r="52" className="gauge-track" />
-      <circle cx="60" cy="60" r="52" className="gauge-fill" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} />
+      <circle cx="60" cy="60" r="52" className="gauge-fill" strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />
       <text x="60" y="66" textAnchor="middle" className="gauge-num">
-        {score}
+        <CountUp to={score} />
       </text>
       <text x="60" y="86" textAnchor="middle" className="gauge-of">
         / 100
@@ -23,19 +69,30 @@ function Gauge({ score }: { score: number }) {
 }
 
 export function Scanner({ examples }: { examples: string[] }) {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
   const [res, setRes] = useState<Preview | null>(null);
   const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (!busy) return;
+    setStep(0);
+    const id = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), MIN_MS / STEPS.length);
+    return () => clearInterval(id);
+  }, [busy]);
 
   async function scan(value: string) {
     setQ(value);
     setBusy(true);
     setErr("");
     setRes(null);
+    const wait = new Promise((r) => setTimeout(r, MIN_MS));
     try {
       const r = await fetch(`/api/preview?q=${encodeURIComponent(value)}`);
       const j = await r.json();
+      await wait;
       if (!r.ok) throw new Error(j.error ?? "scan failed");
       setRes(j);
     } catch (e) {
@@ -47,6 +104,17 @@ export function Scanner({ examples }: { examples: string[] }) {
 
   const s = res?.signals;
   const label = res?.target.name ?? res?.address ?? "";
+  const rows = s
+    ? [
+        { c: "v", body: <><span className="k">{t("scan.r.address")}</span> <span className="mono">{res!.target.name ? `${res!.target.name} → ` : ""}{res!.address ? short(res!.address) : "—"}</span></> },
+        { c: s.qReady ? "v" : "x", body: <><span className="k">{t("scan.r.status")}</span> <span className={`pill ${s.qReady ? "pill-good" : "pill-bad"}`}>{s.qReady ? t("scan.r.ready") : t("scan.r.notready")}</span></> },
+        { c: s.keyExposed ? "x" : "v", body: <>{s.keyExposed ? t("scan.r.exposed") : t("scan.r.notexposed")}{s.keyExposed && s.exposedUsd ? <b className="bad"> · ${s.exposedUsd.toLocaleString("en-US")} {t("scan.r.atrisk")}</b> : null}</> },
+        { c: s.qReady ? "v" : "x", body: <>{s.qReady ? `${t("scan.r.pq")} ${s.epoch}` : t("scan.r.nopq")}</> },
+        { c: s.rotationValid ? "v" : "o", body: <>{s.rotationValid ? t("scan.r.rot") : t("scan.r.norot")}</> },
+        { c: s.gateActive ? "v" : "o", body: <>{s.gateActive ? t("scan.r.gate") : t("scan.r.nogate")}</> },
+      ]
+    : [];
+
   return (
     <div className="scanner" id="scanner">
       <form
@@ -59,39 +127,59 @@ export function Scanner({ examples }: { examples: string[] }) {
         <span className="scan-icon" aria-hidden>
           ◎
         </span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Scan an agent: name.eth or 0x… address" aria-label="ENS name or address" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("scan.placeholder")} aria-label={t("scan.placeholder")} />
         <button type="submit" disabled={busy}>
-          {busy ? "Scanning…" : "Scan"}
+          {busy ? t("scan.busy") : t("scan.button")}
         </button>
       </form>
       <div className="try">
-        Try:{" "}
+        {t("scan.try")}
         {examples.map((x) => (
-          <button key={x} type="button" className="chip-btn" onClick={() => scan(x)}>
+          <button key={x} type="button" className="chip-btn" onClick={() => scan(x)} disabled={busy}>
             {x}
           </button>
         ))}
+        <span className="try-note">· {t("scan.wallet")}</span>
       </div>
 
-      {busy && <div className="scan-card loading">Reading ENS, the payout wallet and the key documents…</div>}
+      {busy && (
+        <div className="scan-card scanning" aria-live="polite">
+          <Bot />
+          <ol className="scan-steps">
+            {STEPS.map((k, i) => (
+              <li key={k} className={i < step ? "done" : i === step ? "now" : ""}>
+                {t(k)}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {err && <div className="scan-card error">{err}</div>}
       {res && s && (
-        <div className={`scan-card t-${tone(res.score)}`}>
-          <Gauge score={res.score} />
+        <div className={`scan-card result t-${tone(res.score)}`} aria-live="polite">
+          <div className="reveal" style={{ animationDelay: `${rows.length * 160}ms` }}>
+            <Gauge score={res.score} />
+            <div className="gauge-cap">{t("scan.r.score")}</div>
+          </div>
           <div className="scan-detail">
-            <div className="scan-title">
-              <span className="mono">{label}</span>
-              <span className={`pill ${s.qReady ? "pill-good" : "pill-bad"}`}>{s.qReady ? "Q-READY" : "NOT READY"}</span>
+            <ol className="findings">
+              {rows.map((r, i) => (
+                <li key={i} className={`reveal ${r.c}`} style={{ animationDelay: `${i * 160}ms` }}>
+                  <span className="n">{i + 1}</span>
+                  <span>{r.body}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="reveal links" style={{ animationDelay: `${(rows.length + 1) * 160}ms` }}>
+              <a className="signed-link" href={`/scan?q=${encodeURIComponent(label)}`}>
+                {t("scan.r.signed")}
+              </a>
+              {!s.qReady && (
+                <a className="signed-link" href="#migrate">
+                  {t("scan.r.migrate")}
+                </a>
+              )}
             </div>
-            <ul className="checks">
-              <li className={s.keyExposed ? "x" : "v"}>{s.keyExposed ? `Classical key exposed${s.exposedUsd ? ` · $${s.exposedUsd.toLocaleString("en-US")} at risk` : ""}` : "Classical key not exposed"}</li>
-              <li className={s.qReady ? "v" : "x"}>{s.qReady ? `Post-quantum key (ML-DSA-65) · epoch ${s.epoch}` : "No post-quantum key published"}</li>
-              <li className={s.rotationValid ? "v" : "o"}>{s.rotationValid ? "Key rotation verified" : "No key rotation yet"}</li>
-              <li className={s.gateActive ? "v" : "o"}>{s.gateActive ? "Pays through a GATE" : "No GATE"}</li>
-            </ul>
-            <a className="signed-link" href={`/scan?q=${encodeURIComponent(label)}`}>
-              Get the ML-DSA-signed report · 1 HBAR via x402 →
-            </a>
           </div>
         </div>
       )}
