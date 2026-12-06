@@ -72,6 +72,13 @@ describe("RADAR scan", () => {
     expect(migrated.signals.rotationValid).toBe(true);
     expect(migrated.score).toBe(80);
 
+    // Same rotation found on HCS for a bare address (no ENS records): it counts once it verifies.
+    const viaHcs = await scanAgent({ address: addr }, { ...deps({ nonce: 0, docs: { rot: doc } }), findRotation: async () => "rot" });
+    expect(viaHcs.signals).toMatchObject({ qReady: true, rotationValid: true, epoch: 2, keySource: "hcs" });
+    expect(viaHcs.score).toBe(80);
+    const other = await scanAgent({ address: "0x00000000000000000000000000000000000000b2" }, { ...deps({ nonce: 0, docs: { rot: doc } }), findRotation: async () => "rot" });
+    expect(other.signals.qReady).toBe(false);
+
     const stale = await scanAgent({ name: "alice.qepoch.eth" }, deps({ texts: { ...texts, [QREADY_KEYS.epoch]: "3" }, nonce: 0, docs: { rot: doc } }));
     expect(stale.signals.rotationValid).toBe(false);
   });

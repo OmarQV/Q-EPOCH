@@ -2,7 +2,7 @@
 import { AccountId, Client, PrivateKey } from "@hiero-ledger/sdk";
 import { createPublicClient, http, type Address, type PublicClient } from "viem";
 import { base, sepolia } from "viem/chains";
-import { gateMembership, generatePqKeys, submitEntry, type BookEntry, type PqKeys, type ScanDeps } from "@qepoch/core";
+import { findRotationUri, gateMembership, generatePqKeys, submitEntry, type BookEntry, type PqKeys, type ScanDeps } from "@qepoch/core";
 
 function need(name: string): string {
   const v = process.env[name];
@@ -38,6 +38,7 @@ export function scanDeps(): ScanDeps {
   return {
     ens,
     gateActive: gate ? gateMembership(ens, gate) : undefined,
+    findRotation: process.env.HCS_KEYS_TOPIC_ID ? (a) => findRotationUri(process.env.HCS_KEYS_TOPIC_ID!, a) : undefined,
     payout: createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL || "https://base-rpc.publicnode.com") }) as PublicClient,
     usdc: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
   };

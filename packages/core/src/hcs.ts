@@ -2,6 +2,7 @@
 // URI form: hcs://<topicId>/<sequenceNumber of the first chunk>. Large documents are chunked by
 // the SDK; a single-writer topic keeps the chunks consecutive.
 import { Client, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
+import { parseRotationDocument } from "./migrate.ts";
 
 const MIRROR = "https://testnet.mirrornode.hedera.com";
 
@@ -49,4 +50,23 @@ export async function fetchDocument(uri: string): Promise<string> {
   const res = await fetch(uri);
   if (!res.ok) throw new Error(`${uri}: HTTP ${res.status}`);
   return res.text();
+}
+
+/**
+ * hcs:// URI of the newest rotation document on a keys topic that moved `address` (as old key or new payout).
+ * shortcut: reads only the newest 100 messages and 10 rotation documents; use an indexer once the topic grows.
+ */
+export async function findRotationUri(topicId: string, address: string, mirror = MIRROR): Promise<string | null> {
+  const res = await fetch(`${mirror}/api/v1/topics/${topicId}/messages?order=desc&limit=100`);
+  const page = (await res.json()) as { messages?: MirrorMessage[] };
+  const firsts = (page.messages ?? []).filter(
+    (m) => (m.chunk_info?.number ?? 1) === 1 && Buffer.from(m.message, "base64").toString("utf8").startsWith('{"v":1,"rotation"'),
+  );
+  const a = address.toLowerCase();
+  for (const m of firsts.slice(0, 10)) {
+    const uri = `hcs://${topicId}/${m.sequence_number}`;
+    const doc = parseRotationDocument(await readDocument(uri, mirror).catch(() => ""));
+    if (doc && (doc.oldAddress.toLowerCase() === a || doc.rotation.statement.payoutNew.toLowerCase() === a)) return uri;
+  }
+  return null;
 }
