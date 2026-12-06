@@ -118,11 +118,22 @@ export function Scanner({ examples }: { examples: string[] }) {
     ? [
         { c: "v", body: <><span className="k">{t("scan.r.address")}</span> <span className="mono">{res!.target.name ? `${res!.target.name} → ` : ""}{res!.address ? short(res!.address) : "—"}</span></> },
         { c: s.qReady ? "v" : "x", body: <><span className="k">{t("scan.r.status")}</span> <span className={`pill ${s.qReady ? "pill-good" : "pill-bad"}`}>{s.qReady ? t("scan.r.ready") : t("scan.r.notready")}</span></> },
-        { c: s.keyExposed ? "x" : "v", body: <>{s.keyExposed ? t("scan.r.exposed") : t("scan.r.notexposed")}{s.keyExposed && s.exposedUsd ? <b className="bad"> · ${s.exposedUsd.toLocaleString("en-US")} {t("scan.r.atrisk")}</b> : null}</> },
+        { c: s.keyExposed ? "x" : "v", body: <>{s.keyExposed ? t("scan.r.exposed") : t("scan.r.notexposed")}{s.keyExposed && s.exposedUsd ? <b className="bad"> · ${s.exposedUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {t("scan.r.atrisk")}</b> : null}</> },
         { c: s.qReady ? "v" : "x", body: <>{s.qReady ? `${t("scan.r.pq")} ${s.epoch}${s.keySource === "hcs" ? ` · ${t("scan.r.onhcs")}` : ""}` : t("scan.r.nopq")}</> },
         { c: s.rotationValid ? "v" : "o", body: <>{s.rotationValid ? t("scan.r.rot") : t("scan.r.norot")}</> },
         { c: s.gateActive ? "v" : "o", body: <>{s.gateActive ? t("scan.r.gate") : t("scan.r.nogate")}</> },
       ]
+    : [];
+
+  const GATE_HOW = "https://github.com/OmarQV/Q-EPOCH#sponsor-integrations-live-on-testnets";
+  const boosts = s
+    ? [
+        s.keyExposed && { k: "boost.exposed" as const, pts: `+${-(res!.breakdown.keyExposed ?? 0) - (res!.breakdown.moneyAtRisk ?? 0)}`, href: "#migrate" },
+        !s.qReady && { k: "boost.pq" as const, pts: "+30", href: "#migrate" },
+        !s.rotationValid && { k: "boost.rot" as const, pts: "+15", href: "#migrate" },
+        !s.gateActive && { k: "boost.gate" as const, pts: "+10", href: GATE_HOW },
+        !s.pqTls && { k: "boost.tls" as const, pts: "+10", href: "" },
+      ].filter((b): b is { k: "boost.exposed" | "boost.pq" | "boost.rot" | "boost.gate" | "boost.tls"; pts: string; href: string } => !!b)
     : [];
 
   return (
@@ -181,7 +192,23 @@ export function Scanner({ examples }: { examples: string[] }) {
                 </li>
               ))}
             </ol>
-            <div className="reveal links" style={{ animationDelay: `${(rows.length + 1) * 160}ms` }}>
+            {boosts.length > 0 && (
+              <div className="reveal boost" style={{ animationDelay: `${(rows.length + 1) * 160}ms` }}>
+                <div className="boost-title">{t("boost.title")}</div>
+                {boosts.map((b) => (
+                  <div key={b.k} className="boost-row">
+                    <b className="pts">{b.pts}</b>
+                    <span>{t(b.k)}</span>
+                    {b.href && (
+                      <a href={b.href} target={b.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
+                        {t(b.href.startsWith("#") ? "boost.go" : "boost.how")}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="reveal links" style={{ animationDelay: `${(rows.length + 2) * 160}ms` }}>
               <a className="signed-link" href={`/scan?q=${encodeURIComponent(label)}`}>
                 {t("scan.r.signed")}
               </a>
