@@ -4,3 +4,4 @@ export const PROTOCOL_VERSION = "0.1.0" as const;
 export * from "./pq.js";
 export * from "./rotation.js";
 export * from "./score.js";
+export * from "./census.js";
