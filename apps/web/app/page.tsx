@@ -90,7 +90,7 @@ export default async function Home() {
             <span className="accent"><T k="hero.t2" /></span>
           </h1>
           <p className="lead"><T k="hero.lead" /></p>
-          <Scanner examples={agents.map((a) => a.name)} />
+          <Scanner examples={[...agents.map((a) => a.name), "vitalik.eth"]} />
           <div className="tech">
             <span>ENS · Sepolia</span>
             <span>Hedera · x402 · HCS</span>
@@ -127,6 +127,26 @@ export default async function Home() {
           <SectionHead n="03" kicker="mig.kicker" t1="mig.t1" t2="mig.t2" />
           <p className="section-lead"><T k="mig.lead" /></p>
           <Migrate />
+        </section>
+
+        <section id="ens">
+          <div className="ticket">
+            <div className="ticket-stub">
+              <span className="mono">{"ENS"}</span>
+              <b className="display"><T k="ens.stub" /></b>
+              <span className="mono">EPOCH 2 →</span>
+            </div>
+            <div className="ticket-body">
+              <div className="kicker"><T k="ens.kicker" /></div>
+              <h2 className="display"><T k="ens.title" /></h2>
+              <p><T k="ens.body" /></p>
+              <div className="ticket-cta">
+                <a className="btn-primary" href="https://app.ens.domains" target="_blank" rel="noreferrer"><T k="ens.get" /></a>
+                <a className="btn-ghost" href="https://sepolia.app.ens.domains" target="_blank" rel="noreferrer"><T k="ens.try" /></a>
+              </div>
+            </div>
+            <div className="barcode" aria-hidden />
+          </div>
         </section>
 
         <section id="problem">
