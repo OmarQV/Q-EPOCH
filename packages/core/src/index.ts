@@ -3,3 +3,4 @@ export const PROTOCOL_ID = "q-epoch" as const;
 export const PROTOCOL_VERSION = "0.1.0" as const;
 export * from "./pq.js";
 export * from "./rotation.js";
+export * from "./score.js";
