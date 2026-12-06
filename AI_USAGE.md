@@ -6,7 +6,7 @@ ETHGlobal allows AI tools if their use is attributed. This file is updated as th
 | Tool | Used for | Files / parts |
 |---|---|---|
 | Claude Code (Anthropic) | Research (news, competitor and sponsor docs), the Dec 5 census scripts, specs and planning docs, repo scaffolding, code drafts, tests | `docs/specs/**`, `research/**`, scaffolding commits; see the commit trailers for the rest |
-| Claude Code (Anthropic) | Protocol core (F1): dual signatures, Epoch Rotation Statement, Readiness Score, census module and their tests, from the specs in `docs/specs/`. Field names and the score formula were reviewed by the team | `packages/core/src/**`, `packages/core/test/**`, `packages/core/scripts/**`, `data/census-summary.json` |
+| Claude Code (Anthropic) | Protocol core (F1): dual signatures, Epoch Rotation Statement, Readiness Score, census module and their tests, from the specs in `docs/specs/`. Field names and the score formula go through team review (F1.5) | `packages/core/src/**`, `packages/core/test/**`, `packages/core/scripts/**`, `data/census-summary.json` |
 
 ## Human contributions
 - Product and protocol decisions: problem framing, RADAR / MIGRATE / GATE, Q-READY records, Epoch Rotation Statement, choice of sponsors.
