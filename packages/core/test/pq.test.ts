@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
-import { dualSign, generatePqKeys, pqPubkeyHash, verifyDual, type DualSigner } from "../src/pq.js";
+import { dualSign, generatePqKeys, pqPubkeyHash, verifyDual, type DualSigner } from "../src/pq.ts";
 
 const msg = new TextEncoder().encode("pay 10 USDC to alice.qepoch.eth epoch=2 nonce=42");
 

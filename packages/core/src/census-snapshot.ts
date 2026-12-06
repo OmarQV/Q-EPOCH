@@ -1,6 +1,6 @@
 // Loads the Dec 5 2026 snapshot produced by research/census-2026-12-05 into a CensusInput.
 import { readFileSync } from "node:fs";
-import type { CensusInput } from "./census.js";
+import type { CensusInput } from "./census.ts";
 
 const dir = new URL("../../../research/census-2026-12-05/results/", import.meta.url);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeEntry, parseEntry, profitAndLoss, type BookEntry } from "../src/books.js";
+import { encodeEntry, parseEntry, profitAndLoss, type BookEntry } from "../src/books.ts";
 
 const e = (kind: BookEntry["kind"], tinybars: string, counterparty: string): BookEntry => ({
   v: 1,

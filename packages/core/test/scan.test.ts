@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { PublicClient } from "viem";
-import { QREADY_KEYS } from "../src/ens.js";
-import { generatePqKeys, pqPubkeyHash } from "../src/pq.js";
-import { scanAgent, signReport, verifyReport, type ScanDeps } from "../src/scan.js";
+import { QREADY_KEYS } from "../src/ens.ts";
+import { generatePqKeys, pqPubkeyHash } from "../src/pq.ts";
+import { scanAgent, signReport, verifyReport, type ScanDeps } from "../src/scan.ts";
 
 const agentKey = generatePqKeys(new Uint8Array(32).fill(8));
 const radar = generatePqKeys(new Uint8Array(32).fill(9));

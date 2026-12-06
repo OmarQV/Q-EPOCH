@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moneyPenalty, readinessScore, type ScoreSignals } from "../src/score.js";
+import { moneyPenalty, readinessScore, type ScoreSignals } from "../src/score.ts";
 
 const none: ScoreSignals = {
   keyExposed: false,

@@ -1,10 +1,10 @@
 // RADAR scan: one agent (ENS name and/or address, optional endpoint URL) → signals → score,
 // returned as a report signed by RADAR's ML-DSA-65 key (what buyers pay for via x402).
 import { keccak256, type Address, type Hex, type PublicClient } from "viem";
-import { probePqTls, scanEvmWallet, type TlsResult } from "./census.js";
-import { matchesPublishedKey, readQReady } from "./ens.js";
-import { pqSign, pqVerify, type PqKeys } from "./pq.js";
-import { readinessScore, type ScoreSignals } from "./score.js";
+import { probePqTls, scanEvmWallet, type TlsResult } from "./census.ts";
+import { matchesPublishedKey, readQReady } from "./ens.ts";
+import { pqSign, pqVerify, type PqKeys } from "./pq.ts";
+import { readinessScore, type ScoreSignals } from "./score.ts";
 
 export interface ScanTarget {
   name?: string; // ENS name (resolved on the ENS client's chain)

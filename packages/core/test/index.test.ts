@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROTOCOL_ID, PROTOCOL_VERSION } from "../src/index.js";
+import { PROTOCOL_ID, PROTOCOL_VERSION } from "../src/index.ts";
 
 describe("@qepoch/core", () => {
   it("exposes the protocol identity", () => {

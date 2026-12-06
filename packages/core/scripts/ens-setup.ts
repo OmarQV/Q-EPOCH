@@ -9,9 +9,9 @@ import { sepolia } from "viem/chains";
 import { addEnsContracts } from "@ensdomains/ensjs";
 import { getNameRegistries, getOwner } from "@ensdomains/ensjs/public/v2";
 import { createSubname, deploySubregistryWriteParameters, setRecords, setSubregistry } from "@ensdomains/ensjs/wallet/v2";
-import { readQReady, toTextRecords } from "../src/ens.js";
-import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.js";
-import { ensureTestSecrets, hexSecret, loadEnv } from "./env.js";
+import { readQReady, toTextRecords } from "../src/ens.ts";
+import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.ts";
+import { ensureTestSecrets, hexSecret, loadEnv } from "./env.ts";
 
 const SEND = process.argv.includes("--send");
 const KEY_BASE_URL = "https://raw.githubusercontent.com/OmarQV/Q-EPOCH/main/data/keys";

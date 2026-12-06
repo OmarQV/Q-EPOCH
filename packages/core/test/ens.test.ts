@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchesPublishedKey, parseQReady, QREADY_KEYS, toTextRecords, type QReadyRecord } from "../src/ens.js";
-import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.js";
+import { matchesPublishedKey, parseQReady, QREADY_KEYS, toTextRecords, type QReadyRecord } from "../src/ens.ts";
+import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.ts";
 
 const keys = generatePqKeys(new Uint8Array(32).fill(5));
 const record: QReadyRecord = {

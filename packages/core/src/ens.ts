@@ -1,6 +1,6 @@
 // P1 · Q-READY Record: how an agent publishes its post-quantum key in its ENS name (text records).
 import type { Hex, PublicClient } from "viem";
-import { PQ_ALG, pqPubkeyHash } from "./pq.js";
+import { PQ_ALG, pqPubkeyHash } from "./pq.ts";
 
 export const QREADY_KEYS = {
   alg: "pq.alg",

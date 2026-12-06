@@ -2,7 +2,7 @@
 // Signed by the OLD key (authorizes the move) and the NEW ML-DSA key (proves possession),
 // so nobody can hijack a migration with only one of them.
 import type { Address, Hex, LocalAccount } from "viem";
-import { ecdsaSign, ecdsaVerify, PQ_ALG, pqPubkeyHash, pqSign, pqVerify, verifyDual, type DualSignature, type PqKeys } from "./pq.js";
+import { ecdsaSign, ecdsaVerify, PQ_ALG, pqPubkeyHash, pqSign, pqVerify, verifyDual, type DualSignature, type PqKeys } from "./pq.ts";
 
 export interface RotationStatement {
   agent: string; // ENS name, e.g. alice.qepoch.eth

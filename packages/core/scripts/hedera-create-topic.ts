@@ -3,7 +3,7 @@
 //   pnpm hedera:topic          → dry run
 //   pnpm hedera:topic --send   → creates the topic (skips if HCS_TOPIC_ID is already set)
 import { AccountId, Client, PrivateKey, TopicCreateTransaction } from "@hiero-ledger/sdk";
-import { hexSecret, loadEnv, setEnvValue } from "./env.js";
+import { hexSecret, loadEnv, setEnvValue } from "./env.ts";
 
 const SEND = process.argv.includes("--send");
 const env = loadEnv();

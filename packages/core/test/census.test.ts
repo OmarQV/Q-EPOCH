@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { summarizeCensus, walletKind } from "../src/census.js";
-import { loadDec5Snapshot } from "../src/census-snapshot.js";
+import { summarizeCensus, walletKind } from "../src/census.ts";
+import { loadDec5Snapshot } from "../src/census-snapshot.ts";
 
 describe("walletKind", () => {
   it("treats empty code and EIP-7702 delegations as EOAs", () => {

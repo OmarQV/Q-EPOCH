@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.js";
-import { signRotation, verifyRotation, type RotationStatement } from "../src/rotation.js";
+import { generatePqKeys, pqPubkeyHash, PQ_ALG } from "../src/pq.ts";
+import { signRotation, verifyRotation, type RotationStatement } from "../src/rotation.ts";
 
 const oldAccount = privateKeyToAccount(generatePrivateKey()); // classical epoch-1 agent
 const newPq = generatePqKeys(new Uint8Array(32).fill(2));
