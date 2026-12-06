@@ -16,7 +16,8 @@
     "hedera:topic": "tsx packages/core/scripts/hedera-create-topic.ts",
     "hedera:buyer": "tsx packages/core/scripts/hedera-create-buyer.ts",
     "pay-scan": "tsx packages/core/scripts/pay-scan.ts",
-    "migrate": "tsx packages/core/scripts/migrate.ts"
+    "migrate": "tsx packages/core/scripts/migrate.ts",
+    "gate": "tsx packages/core/scripts/gate.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
