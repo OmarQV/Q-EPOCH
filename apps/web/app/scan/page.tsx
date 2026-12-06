@@ -10,7 +10,7 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
   const url = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/api/scan?${param}`;
 
   return (
-    <main>
+    <main className="scan-page">
       <p>
         <a href="/">← back</a>
       </p>
