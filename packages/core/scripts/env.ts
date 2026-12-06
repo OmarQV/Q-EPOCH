@@ -20,6 +20,13 @@ export function hexSecret(env: Record<string, string>, name: string): Hex {
   return hex as Hex;
 }
 
+/** Writes a non-secret value (e.g. a topic id) into .env, replacing an existing line or appending one. */
+export function setEnvValue(name: string, value: string): void {
+  const text = readFileSync(ENV, "utf8");
+  const line = new RegExp(`^${name}=.*$`, "m");
+  writeFileSync(ENV, line.test(text) ? text.replace(line, `${name}=${value}`) : `${text.replace(/\n?$/, "\n")}${name}=${value}\n`);
+}
+
 /** Fills empty or missing test secrets with fresh random 32-byte values. Returns the names it generated. */
 export function ensureTestSecrets(names: string[]): string[] {
   const env = loadEnv();

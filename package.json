@@ -12,7 +12,8 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "census": "tsx packages/core/scripts/census.ts",
-    "ens:setup": "tsx packages/core/scripts/ens-setup.ts"
+    "ens:setup": "tsx packages/core/scripts/ens-setup.ts",
+    "hedera:topic": "tsx packages/core/scripts/hedera-create-topic.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
