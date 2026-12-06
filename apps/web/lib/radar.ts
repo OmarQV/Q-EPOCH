@@ -17,7 +17,7 @@ export const topicId = () => need("HCS_TOPIC_ID");
 export const priceTinybars = () => BigInt(Math.round(Number(process.env.SCAN_PRICE || "1") * 1e8)).toString();
 
 let hedera: Client | undefined;
-function hederaClient(): Client {
+export function hederaClient(): Client {
   hedera ??= Client.forTestnet().setOperator(AccountId.fromString(radarAccount()), PrivateKey.fromStringECDSA(hex(need("HEDERA_PRIVATE_KEY"))));
   return hedera;
 }
