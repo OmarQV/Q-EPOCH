@@ -8,3 +8,4 @@ export * from "./census.ts";
 export * from "./ens.ts";
 export * from "./books.ts";
 export * from "./scan.ts";
+export * from "./hcs.ts";
