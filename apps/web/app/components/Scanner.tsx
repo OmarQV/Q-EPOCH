@@ -1,7 +1,7 @@
 "use client";
 // Free readiness preview. A short "RADAR bot" animation runs while the scan is in flight (at least MIN_MS so
 // every step is readable), then the findings appear one by one.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../lib/i18n";
 
 type Signals = { keyExposed: boolean; exposedUsd: number; pqTls: boolean; qReady: boolean; epoch: number; rotationValid: boolean; gateActive: boolean };
@@ -75,6 +75,10 @@ export function Scanner({ examples }: { examples: string[] }) {
   const [step, setStep] = useState(0);
   const [res, setRes] = useState<Preview | null>(null);
   const [err, setErr] = useState("");
+  const view = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (busy || res || err) view.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [busy, res, err]);
 
   useEffect(() => {
     if (!busy) return;
@@ -142,6 +146,7 @@ export function Scanner({ examples }: { examples: string[] }) {
         <span className="try-note">· {t("scan.wallet")}</span>
       </div>
 
+      <div ref={view}>
       {busy && (
         <div className="scan-card scanning" aria-live="polite">
           <Bot />
@@ -183,6 +188,7 @@ export function Scanner({ examples }: { examples: string[] }) {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

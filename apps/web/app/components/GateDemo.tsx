@@ -112,14 +112,28 @@ export function GateDemo({ payer, epoch, payees, account }: { payer: string; epo
         {state === "idle" && <div className="idle-text">{err || t("demo.idle")}</div>}
         {state === "busy" && <div className="idle-text">{t("demo.busy")}</div>}
         {res && (
-          <div className="verdict-box">
-            <div className="verdict">{ok ? t("demo.allowed") : t("demo.rejected")}</div>
-            {!ok && <div className="reason mono">{res.verdict}()</div>}
-            <ul className="checks">
-              <li className={res.hasRole ? "v" : "x"}>{t(res.hasRole ? "demo.role.yes" : "demo.role.no", { a: short(res.signerAddress) })}</li>
-              <li className={res.toQReady ? "v" : "x"}>{t(res.toQReady ? "demo.q.yes" : "demo.q.no", { n: res.to })}</li>
-              <li className={res.whitelisted ? "v" : "x"}>{t(res.whitelisted ? "demo.w.yes" : "demo.w.no")}</li>
-            </ul>
+          <div className="printer" key={`p${run}`}>
+            <div className="slot" />
+            <div className="paper-clip">
+              <div className="paper">
+                <div className="r-head mono">
+                  <span>{t("demo.receipt")}</span>
+                  <span>#{String(run).padStart(4, "0")}</span>
+                </div>
+                <div className="r-row mono"><span>from</span><span>{res.payer}</span></div>
+                <div className="r-row mono"><span>to</span><span>{res.to}</span></div>
+                <div className="r-row mono"><span>amount</span><span>0.0001 ETH</span></div>
+                <div className="r-row mono"><span>signer</span><span>{short(res.signerAddress)}</span></div>
+                <div className="verdict">{ok ? t("demo.allowed") : t("demo.rejected")}</div>
+                {!ok && <div className="reason mono">{res.verdict}()</div>}
+                <ul className="checks">
+                  <li className={res.hasRole ? "v" : "x"}>{t(res.hasRole ? "demo.role.yes" : "demo.role.no", { a: short(res.signerAddress) })}</li>
+                  <li className={res.toQReady ? "v" : "x"}>{t(res.toQReady ? "demo.q.yes" : "demo.q.no", { n: res.to })}</li>
+                  <li className={res.whitelisted ? "v" : "x"}>{t(res.whitelisted ? "demo.w.yes" : "demo.w.no")}</li>
+                </ul>
+                <div className="r-foot mono">Bloxchain · Sepolia · {short(res.account)}</div>
+              </div>
+            </div>
           </div>
         )}
       </div>

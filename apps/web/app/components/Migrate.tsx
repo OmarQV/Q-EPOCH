@@ -105,9 +105,15 @@ export function Migrate() {
           {addr ? (
             <div className="mono ok-line">✓ {addr}</div>
           ) : (
-            <button type="button" className="btn-primary" onClick={connect} disabled={!!busy}>
-              {busy === "connect" ? "…" : t("mig.s1b")}
-            </button>
+            <div className="mig-cta">
+              <div>
+                <b>{t("mig.ready")}</b>
+                <span>{t("mig.readysub")}</span>
+              </div>
+              <button type="button" className="btn-primary" onClick={connect} disabled={!!busy}>
+                🦊 {busy === "connect" ? "…" : t("mig.s1b")}
+              </button>
+            </div>
           )}
         </div>
       </div>
