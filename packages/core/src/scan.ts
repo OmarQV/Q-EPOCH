@@ -3,6 +3,8 @@
 import { keccak256, type Address, type Hex, type PublicClient } from "viem";
 import { probePqTls, scanEvmWallet, type TlsResult } from "./census.ts";
 import { matchesPublishedKey, readQReady } from "./ens.ts";
+import { fetchDocument } from "./hcs.ts";
+import { parseRotationDocument, verifyRotationDocument } from "./migrate.ts";
 import { pqSign, pqVerify, type PqKeys } from "./pq.ts";
 import { readinessScore, type ScoreSignals } from "./score.ts";
 
@@ -17,7 +19,7 @@ export interface ScanDeps {
   payout: PublicClient; // chain where the payout wallet is checked (Base for x402 agents)
   usdc?: Address; // USDC on the payout chain
   probeTls?: (host: string) => Promise<TlsResult>;
-  fetchKey?: (uri: string) => Promise<Uint8Array>; // full ML-DSA key behind pq.pubkey.uri
+  fetchText?: (uri: string) => Promise<string>; // documents behind pq.pubkey.uri / pq.rotation (hcs:// or https://)
 }
 
 export interface ScanReport {
@@ -32,14 +34,23 @@ export interface ScanReport {
   scannedAt: string;
 }
 
-const defaultFetchKey = async (uri: string) => Uint8Array.from(Buffer.from((await (await fetch(uri)).text()).trim(), "hex"));
 
 export async function scanAgent(target: ScanTarget, deps: ScanDeps, scanner = "radar.qepoch.eth"): Promise<ScanReport> {
   const address = target.address ?? (target.name ? await deps.ens.getEnsAddress({ name: target.name }).catch(() => null) : null) ?? null;
   const wallet = address ? await scanEvmWallet(deps.payout, address, deps.usdc) : null;
   const record = target.name ? await readQReady(deps.ens, target.name) : null;
+  const fetchText = deps.fetchText ?? fetchDocument;
+  const fetchKey = async (uri: string) => Uint8Array.from(Buffer.from((await fetchText(uri)).trim(), "hex"));
   let pqKeyVerified = false;
-  if (record?.pubkeyUri) pqKeyVerified = await (deps.fetchKey ?? defaultFetchKey)(record.pubkeyUri).then((k) => matchesPublishedKey(record, k), () => false);
+  if (record?.pubkeyUri) pqKeyVerified = await fetchKey(record.pubkeyUri).then((k) => matchesPublishedKey(record, k), () => false);
+  // The latest rotation must verify AND be the one that installed the key and epoch ENS now publishes.
+  let rotationValid = false;
+  if (record?.rotationUri && pqKeyVerified) {
+    const doc = await fetchText(record.rotationUri).then(parseRotationDocument, () => null);
+    const s = doc?.rotation.statement;
+    rotationValid =
+      !!doc && s?.pubkeyHashNew.toLowerCase() === record.pubkeyHash && s.epochNew === record.epoch && (await verifyRotationDocument(doc, fetchKey)).ok;
+  }
   const pqTls = target.url ? (await (deps.probeTls ?? probePqTls)(new URL(target.url).hostname)) === "pq" : false;
 
   const signals = {
@@ -48,7 +59,7 @@ export async function scanAgent(target: ScanTarget, deps: ScanDeps, scanner = "r
     pqTls,
     qReady: !!record && pqKeyVerified,
     epoch: record?.epoch ?? 1,
-    rotationValid: false, // shortcut: rotation statements are verified once MIGRATE publishes them (F4)
+    rotationValid,
     gateActive: false, // shortcut: set from the Bloxchain account once GATE exists (F5)
     pqKeyVerified,
   };

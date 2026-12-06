@@ -3,13 +3,18 @@ import type { PublicClient } from "viem";
 import { QREADY_KEYS } from "../src/ens.ts";
 import { generatePqKeys, pqPubkeyHash } from "../src/pq.ts";
 import { scanAgent, signReport, verifyReport, type ScanDeps } from "../src/scan.ts";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { encodeRotationDocument } from "../src/migrate.ts";
+import { PQ_ALG } from "../src/pq.ts";
+import { signRotation } from "../src/rotation.ts";
 
 const agentKey = generatePqKeys(new Uint8Array(32).fill(8));
 const radar = generatePqKeys(new Uint8Array(32).fill(9));
 const addr = "0x00000000000000000000000000000000000000a1" as const;
 
 // Minimal stand-ins for viem clients: only the calls scanAgent makes.
-function deps(opts: { texts?: Record<string, string>; nonce: number; usdc?: bigint }): ScanDeps {
+const hexKey = (k: Uint8Array) => Buffer.from(k).toString("hex");
+function deps(opts: { texts?: Record<string, string>; nonce: number; usdc?: bigint; docs?: Record<string, string> }): ScanDeps {
   const ens = {
     getEnsAddress: async () => addr,
     getEnsText: async ({ key }: { key: string }) => opts.texts?.[key] ?? null,
@@ -20,7 +25,7 @@ function deps(opts: { texts?: Record<string, string>; nonce: number; usdc?: bigi
     getTransactionCount: async () => opts.nonce,
     readContract: async () => opts.usdc ?? 0n,
   } as unknown as PublicClient;
-  return { ens, payout, usdc: addr, probeTls: async () => "pq", fetchKey: async () => agentKey.publicKey };
+  return { ens, payout, usdc: addr, probeTls: async () => "pq", fetchText: async (uri) => opts.docs?.[uri] ?? hexKey(agentKey.publicKey) };
 }
 
 const qready = {
@@ -50,5 +55,18 @@ describe("RADAR scan", () => {
     const signed = signReport(await scanAgent({ address: addr }, deps({ nonce: 0 })), radar);
     expect(verifyReport(signed, radar.publicKey)).toBe(true);
     expect(verifyReport({ ...signed, report: { ...signed.report, score: 100 } }, radar.publicKey)).toBe(false);
+  });
+
+  it("adds the rotation bonus only for a verified rotation that installed the published key and epoch", async () => {
+    const old = privateKeyToAccount(generatePrivateKey());
+    const statement = { agent: "alice.qepoch.eth", epochOld: 1, epochNew: 2, alg: PQ_ALG, pubkeyHashNew: pqPubkeyHash(agentKey.publicKey), payoutNew: addr, timestamp: 1765000000 };
+    const doc = encodeRotationDocument({ v: 1, rotation: await signRotation(statement, { account: old }, agentKey), oldAddress: old.address, newPqPubkeyUri: "k" });
+    const texts = { ...qready, [QREADY_KEYS.epoch]: "2", [QREADY_KEYS.rotation]: "rot" };
+    const migrated = await scanAgent({ name: "alice.qepoch.eth" }, deps({ texts, nonce: 0, docs: { rot: doc } }));
+    expect(migrated.signals.rotationValid).toBe(true);
+    expect(migrated.score).toBe(80);
+
+    const stale = await scanAgent({ name: "alice.qepoch.eth" }, deps({ texts: { ...texts, [QREADY_KEYS.epoch]: "3" }, nonce: 0, docs: { rot: doc } }));
+    expect(stale.signals.rotationValid).toBe(false);
   });
 });
