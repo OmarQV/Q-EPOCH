@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { isAddress } from "viem";
+import { LangToggle, T } from "../../lib/i18n";
 
 // Shows how to buy a scan. The scan itself is the paid x402 endpoint; this page never runs it for free.
 export default async function ScanPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -11,26 +12,26 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="scan-page">
-      <p>
-        <a href="/">← back</a>
-      </p>
-      <h1>Scan {valid ? q : "an agent"}</h1>
+      <div className="scan-top">
+        <a href="/"><T k="scanp.back" /></a>
+        <LangToggle />
+      </div>
+      <div className="kicker">x402 · Hedera testnet · ML-DSA-65</div>
+      <h1 className="display scan-h">
+        <T k="scanp.title" /> <span className="accent mono-break">{valid ? q : <T k="scanp.any" />}</span>
+      </h1>
       {valid ? (
-        <>
-          <p className="note">RADAR sells this scan for 1 HBAR over x402 (Hedera testnet). Pay with any x402 client:</p>
-          <pre className="code">pnpm pay-scan &quot;{url}&quot;</pre>
-          <p className="note">
-            The endpoint answers <code>402 Payment Required</code> with the payment terms. After settlement it returns the report, signed with RADAR&apos;s
-            ML-DSA-65 key published at <code>radar.qepoch.eth</code>.
-          </p>
-          <p>
-            <a href={url} target="_blank" rel="noreferrer">
-              Open the x402 endpoint →
-            </a>
-          </p>
-        </>
+        <div className="scan-box">
+          <p><T k="scanp.sells" /></p>
+          <div className="term">
+            <div className="term-bar"><i /><i /><i /><span className="mono">terminal</span></div>
+            <pre className="mono">pnpm pay-scan &quot;{url}&quot;</pre>
+          </div>
+          <p className="fine"><T k="scanp.after" /></p>
+          <a className="btn-primary" href={url} target="_blank" rel="noreferrer"><T k="scanp.open" /></a>
+        </div>
       ) : (
-        <p className="bad">Enter an ENS name (name.eth) or a 0x address.</p>
+        <p className="bad"><T k="scanp.invalid" /></p>
       )}
     </main>
   );
