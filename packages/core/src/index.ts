@@ -10,3 +10,4 @@ export * from "./books.ts";
 export * from "./scan.ts";
 export * from "./hcs.ts";
 export * from "./migrate.ts";
+export * from "./gate.ts";
