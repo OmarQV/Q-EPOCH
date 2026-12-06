@@ -5,3 +5,4 @@ export * from "./pq.js";
 export * from "./rotation.js";
 export * from "./score.js";
 export * from "./census.js";
+export * from "./ens.js";
