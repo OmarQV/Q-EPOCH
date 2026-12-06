@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ensdomains/ensjs": "^5.4.0",
     "@noble/post-quantum": "^0.7.1",
     "viem": "^2.58.10"
   }
