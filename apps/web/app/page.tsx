@@ -1,5 +1,7 @@
 import { GateDemo } from "./components/GateDemo";
+import { Migrate } from "./components/Migrate";
 import { Scanner } from "./components/Scanner";
+import { LangToggle, T } from "../lib/i18n";
 import { books, census, demoAgents, gate, hbar, payerName, short, type AgentRow } from "../lib/panel";
 
 export const revalidate = 60; // live reads, cached for a minute
@@ -8,14 +10,15 @@ const ENS_APP = "https://sepolia.app.ens.domains";
 const HASHSCAN = "https://hashscan.io/testnet";
 const ETHERSCAN = "https://sepolia.etherscan.io";
 
-function SectionHead({ n, kicker, title, accent }: { n: string; kicker: string; title: string; accent: string }) {
+type K = Parameters<typeof T>[0]["k"];
+function SectionHead({ n, kicker, t1, t2 }: { n: string; kicker: K; t1: K; t2: K }) {
   return (
     <div className="section-head">
       <div className="kicker">
-        {n} / {kicker}
+        {n} / <T k={kicker} />
       </div>
       <h2 className="display">
-        {title} <span className="accent">{accent}</span>
+        <T k={t1} /> <span className="accent"><T k={t2} /></span>
       </h2>
     </div>
   );
@@ -39,7 +42,8 @@ function AgentCard({ a, allowed }: { a: AgentRow; allowed: boolean }) {
         <i style={{ width: `${score ?? 0}%` }} />
       </div>
       <div className="agent-meta">
-        {ready ? `ML-DSA-65 · epoch ${s!.epoch}` : "classical key only"} · {allowed ? <span className="good">GATE pays it</span> : <span className="bad">GATE refuses it</span>}
+        {ready ? `ML-DSA-65 · epoch ${s!.epoch}` : <T k="demo.classical" />} ·{" "}
+        {allowed ? <span className="good"><T k="demo.gatepays" /></span> : <span className="bad"><T k="demo.gaterefuses" /></span>}
       </div>
     </a>
   );
@@ -57,15 +61,17 @@ export default async function Home() {
     <>
       <nav className="nav">
         <a href="#top" className="brand">
-          <img src="/mark.png" alt="" width={34} height={34} />
+          <img src="/mark.png" alt="" width={32} height={32} />
           <span>Q-EPOCH</span>
         </a>
         <div className="nav-links">
-          <a href="#scanner">Scanner</a>
-          <a href="#problem">Census</a>
-          <a href="#demo">Live demo</a>
-          <a href="#protocol">Protocol</a>
+          <a href="#scanner"><T k="nav.scanner" /></a>
+          <a href="#demo"><T k="nav.demo" /></a>
+          <a href="#migrate"><T k="nav.migrate" /></a>
+          <a href="#problem"><T k="nav.census" /></a>
+          <a href="#protocol"><T k="nav.protocol" /></a>
         </div>
+        <LangToggle />
         <a className="btn-ghost" href="https://github.com/OmarQV/Q-EPOCH" target="_blank" rel="noreferrer">
           GitHub ↗
         </a>
@@ -74,17 +80,14 @@ export default async function Home() {
       <header className="hero" id="top">
         <div className="hero-copy">
           <div className="badge">
-            <span className="dot" /> Post-quantum readiness for AI agents · live on testnets
+            <span className="dot" /> <T k="hero.badge" />
           </div>
           <h1 className="display hero-title">
-            The pipe is quantum-safe.
+            <T k="hero.t1" />
             <br />
-            <span className="accent">The wallet isn&apos;t.</span>
+            <span className="accent"><T k="hero.t2" /></span>
           </h1>
-          <p className="lead">
-            Q-EPOCH is an open protocol that <b>measures</b> how ready an AI agent is for quantum computers, <b>migrates</b> it to a post-quantum key without losing its name,
-            and lets other agents <b>refuse to pay</b> the ones that aren&apos;t ready.
-          </p>
+          <p className="lead"><T k="hero.lead" /></p>
           <Scanner examples={agents.map((a) => a.name)} />
           <div className="tech">
             <span>ENS · Sepolia</span>
@@ -103,38 +106,9 @@ export default async function Home() {
       </header>
 
       <main>
-        <section id="problem">
-          <SectionHead n="02" kicker="The problem" title="Agents already speak post-quantum." accent="Their wallets don't." />
-          <p className="section-lead">
-            We scanned the public x402 Bazaar catalog on {census.snapshot}: {census.wallets.toLocaleString("en-US")} payout wallets and{" "}
-            {census.tls.hosts.toLocaleString("en-US")} agent servers across 15 networks.
-          </p>
-          <div className="stats">
-            <div className="stat good">
-              <b>{census.tls.pqPct}%</b>
-              <span>of agent servers already negotiate post-quantum TLS</span>
-            </div>
-            <div className="stat bad">
-              <b>{census.classicalPct}%</b>
-              <span>of payout wallets still sign with classical keys</span>
-            </div>
-            <div className="stat bad">
-              <b>{census.exposedPct}%</b>
-              <span>have already exposed their public key</span>
-            </div>
-            <div className="stat bad">
-              <b>{census.evm.usdcExposedPct}%</b>
-              <span>of USDC on EVM payout wallets sits behind an exposed key</span>
-            </div>
-          </div>
-        </section>
-
-        <section id="demo">
-          <SectionHead n="03" kicker="Live demo" title="Alice only pays" accent="agents that are ready." />
-          <p className="section-lead">
-            Three demo agents, scanned live from their ENS names. {payer} has already rotated to a post-quantum key, and her spending runs through a Bloxchain governed account
-            (GATE).
-          </p>
+        <section id="demo" className="panel">
+          <SectionHead n="02" kicker="demo.kicker" t1="demo.t1" t2="demo.t2" />
+          <p className="section-lead"><T k="demo.lead" /></p>
           <div className="agents">
             {agents.map((a) => (
               <AgentCard key={a.name} a={a} allowed={!!a.report?.address && allowed.has(a.report.address.toLowerCase())} />
@@ -147,13 +121,44 @@ export default async function Home() {
           )}
         </section>
 
+        <section id="migrate" className="panel">
+          <SectionHead n="03" kicker="mig.kicker" t1="mig.t1" t2="mig.t2" />
+          <p className="section-lead"><T k="mig.lead" /></p>
+          <Migrate />
+        </section>
+
+        <section id="problem">
+          <SectionHead n="04" kicker="problem.kicker" t1="problem.t1" t2="problem.t2" />
+          <p className="section-lead">
+            <T k="problem.lead" vars={{ date: census.snapshot, wallets: census.wallets.toLocaleString("en-US"), hosts: census.tls.hosts.toLocaleString("en-US") }} />
+          </p>
+          <div className="stats">
+            <div className="stat good">
+              <b>{census.tls.pqPct}%</b>
+              <span><T k="problem.s1" /></span>
+            </div>
+            <div className="stat bad">
+              <b>{census.classicalPct}%</b>
+              <span><T k="problem.s2" /></span>
+            </div>
+            <div className="stat bad">
+              <b>{census.exposedPct}%</b>
+              <span><T k="problem.s3" /></span>
+            </div>
+            <div className="stat bad">
+              <b>{census.evm.usdcExposedPct}%</b>
+              <span><T k="problem.s4" /></span>
+            </div>
+          </div>
+        </section>
+
         <section id="protocol">
-          <SectionHead n="04" kicker="The protocol" title="Measure. Migrate." accent="Enforce." />
+          <SectionHead n="05" kicker="proto.kicker" t1="proto.t1" t2="proto.t2" />
           <div className="steps">
             <div className="step-card">
               <div className="step-n">01</div>
-              <h3>RADAR measures</h3>
-              <p>A public 0–100 readiness score for any agent, by ENS name or address. Free preview; the ML-DSA-signed report costs 1 HBAR over x402.</p>
+              <h3><T k="proto.r.h" /></h3>
+              <p><T k="proto.r.p" /></p>
               <div className="step-foot">
                 Hedera ·{" "}
                 {ledger && (
@@ -165,8 +170,8 @@ export default async function Home() {
             </div>
             <div className="step-card">
               <div className="step-n">02</div>
-              <h3>MIGRATE rotates</h3>
-              <p>Pause, settle pending payments, sign an Epoch Rotation Statement with the old and the new key, move funds and update ENS. Same name, new key.</p>
+              <h3><T k="proto.m.h" /></h3>
+              <p><T k="proto.m.p" /></p>
               <div className="step-foot">
                 ENS ·{" "}
                 <a href={`${ENS_APP}/${payer}?tab=records`} target="_blank" rel="noreferrer">
@@ -174,8 +179,7 @@ export default async function Home() {
                 </a>
                 {keysTopic && (
                   <>
-                    {" "}
-                    ·{" "}
+                    {" "}·{" "}
                     <a href={`${HASHSCAN}/topic/${keysTopic}/messages`} target="_blank" rel="noreferrer">
                       keys on HCS ↗
                     </a>
@@ -185,8 +189,8 @@ export default async function Home() {
             </div>
             <div className="step-card">
               <div className="step-n">03</div>
-              <h3>GATE enforces</h3>
-              <p>A governed account whose whitelist is rebuilt from ENS: only Q-READY payees. Retired keys lose the right to sign. Enforced on-chain.</p>
+              <h3><T k="proto.g.h" /></h3>
+              <p><T k="proto.g.p" /></p>
               <div className="step-foot">
                 Bloxchain ·{" "}
                 {g && (
@@ -200,32 +204,30 @@ export default async function Home() {
         </section>
 
         <section id="books">
-          <SectionHead n="05" kicker="Self-funding" title="RADAR keeps" accent="its own books." />
+          <SectionHead n="06" kicker="books.kicker" t1="books.t1" t2="books.t2" />
           {ledger ? (
             <>
               <p className="section-lead">
-                Every paid scan is written to the HCS topic{" "}
-                <a href={`${HASHSCAN}/topic/${ledger.topic}/messages`} target="_blank" rel="noreferrer">
-                  {ledger.topic}
-                </a>
-                . {ledger.own.length ? "Payments from our own test buyers are not counted as revenue." : "Our own test buyers are not filtered on this deployment."}
+                <T k="books.lead" vars={{ topic: ledger.topic }} />{" "}
+                <a href={`${HASHSCAN}/topic/${ledger.topic}/messages`} target="_blank" rel="noreferrer">HashScan ↗</a>{" "}
+                <T k={ledger.own.length ? "books.own" : "books.noown"} />
               </p>
               <div className="stats">
                 <div className="stat good">
                   <b>{hbar(ledger.thirdParty.revenue)} ℏ</b>
-                  <span>{ledger.own.length ? `third-party revenue · ${ledger.thirdParty.payers.length} payer(s)` : "revenue (test buyers included)"}</span>
+                  <span>{ledger.own.length ? <T k="books.rev" vars={{ n: ledger.thirdParty.payers.length }} /> : <T k="books.revall" />}</span>
                 </div>
                 <div className="stat">
                   <b>{hbar(ledger.all.cost)} ℏ</b>
-                  <span>spent on inputs</span>
+                  <span><T k="books.cost" /></span>
                 </div>
                 <div className="stat good">
                   <b>{hbar(ledger.thirdParty.margin)} ℏ</b>
-                  <span>margin</span>
+                  <span><T k="books.margin" /></span>
                 </div>
                 <div className="stat">
                   <b>{ledger.all.entries}</b>
-                  <span>book entries, incl. our tests</span>
+                  <span><T k="books.entries" /></span>
                 </div>
               </div>
             </>
@@ -237,7 +239,7 @@ export default async function Home() {
 
       <footer className="footer">
         <img src="/mark.png" alt="" width={28} height={28} />
-        <span>Q-EPOCH · quantum-ready, not quantum-proof · testnets only (Sepolia, Hedera testnet)</span>
+        <span>Q-EPOCH · <T k="footer" /></span>
         <a href="https://github.com/OmarQV/Q-EPOCH" target="_blank" rel="noreferrer">
           github.com/OmarQV/Q-EPOCH
         </a>
