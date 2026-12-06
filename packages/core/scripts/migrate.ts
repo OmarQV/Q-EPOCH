@@ -114,9 +114,10 @@ log("3 rotate", `statement signed by old ${oldPq ? "ECDSA + ML-DSA" : "ECDSA"} k
 // ── 4. funds to the never-spent address (last use of the old key) ──────────
 const oldWallet = createWalletClient({ chain, transport, account: oldAccount });
 const funds = await pub.getBalance({ address: oldAccount.address });
-const fee = 21000n * (await pub.getGasPrice()) * 2n;
+const { maxFeePerGas, maxPriorityFeePerGas } = await pub.estimateFeesPerGas();
+const fee = 21000n * maxFeePerGas; // pin the fee caps so value + max fee never exceeds the balance
 if (funds > fee) {
-  const hash = await oldWallet.sendTransaction({ to: newAccount.address, value: funds - fee, gas: 21000n });
+  const hash = await oldWallet.sendTransaction({ to: newAccount.address, value: funds - fee, gas: 21000n, maxFeePerGas, maxPriorityFeePerGas });
   await pub.waitForTransactionReceipt({ hash });
   log("4 funds", `${formatEther(funds - fee)} ETH → ${newAccount.address}  https://sepolia.etherscan.io/tx/${hash}`);
 } else log("4 funds", "nothing to move");
