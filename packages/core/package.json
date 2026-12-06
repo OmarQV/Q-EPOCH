@@ -8,5 +8,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
+    "viem": "^2.58.10"
   }
 }
