@@ -3,7 +3,7 @@
 //                                       whitelist = Q-READY names read live from ENS,
 //                                       role QEPOCH_AGENT = alice's current-epoch key (older keys revoked)
 //   pnpm gate pay <label> [--old] [--send]
-//                                     → alice (or, with --old, her epoch-1 key) signs a 0.0001 ETH payment
+//                                     → alice (or, with --old, her most recent retired key) signs a 0.0001 ETH payment
 //                                       to <label>.qepoch.eth; the broadcaster submits it. Dry run = simulate only.
 // Owner and agent sign EIP-712 meta-transactions; only the broadcaster sends and pays gas.
 import { addEnsContracts } from "@ensdomains/ensjs";
@@ -183,10 +183,12 @@ async function pay(label: string) {
   const name = `${label}.${parent}`;
   const to = await ens.getEnsAddress({ name });
   if (!to) throw new Error(`${name} has no address`);
-  const keyName = OLD ? "ALICE_PRIVATE_KEY_EPOCH1" : "ALICE_PRIVATE_KEY";
+  // --old: the most recent retired key (ALICE_PRIVATE_KEY_EPOCH<n>, written by pnpm migrate)
+  const retired = Object.keys(env).filter((k) => /^ALICE_PRIVATE_KEY_EPOCH\d+$/.test(k) && env[k]).sort((a, b) => parseInt(a.slice(23)) - parseInt(b.slice(23)));
+  const keyName = OLD ? retired.at(-1) ?? "ALICE_PRIVATE_KEY_EPOCH1" : "ALICE_PRIVATE_KEY";
   const signer = privateKeyToAccount(hexSecret(env, keyName));
   const value = parseEther("0.0001");
-  log("pay", `alice (${OLD ? "epoch-1 key" : "current key"} ${signer.address}) → ${name} ${to} · ${formatEther(value)} ETH from ${account}`);
+  log("pay", `alice (${OLD ? `retired epoch-${keyName.slice(23)} key` : "current key"} ${signer.address}) → ${name} ${to} · ${formatEther(value)} ETH from ${account}`);
 
   const gc = new GuardController(pub, bcWallet, account, sepolia);
   const params = await gc.createMetaTxParams(account, REQ, TxAction.SIGN_META_REQUEST_AND_APPROVE, await metaTxDeadlineFor(pub, 3600), 0n, signer.address);
