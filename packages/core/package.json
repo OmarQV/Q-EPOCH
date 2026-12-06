@@ -1,0 +1,12 @@
+{
+  "name": "@qepoch/core",
+  "version": "0.0.1",
+  "description": "Q-EPOCH protocol SDK and RADAR (readiness census and scoring).",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}
