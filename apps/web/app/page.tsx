@@ -147,7 +147,7 @@ export default async function Home() {
               . Income from our own test buyers is not counted as revenue.
             </p>
             <div className="stats">
-              <Stat tone="ok" value={`${hbar(ledger.thirdParty.revenue)} ℏ`} label={`third-party revenue · ${ledger.thirdParty.payers.length} payer(s)`} />
+              <Stat tone="ok" value={`${hbar(ledger.thirdParty.revenue)} ℏ`} label={ledger.own.length ? `third-party revenue · ${ledger.thirdParty.payers.length} payer(s)` : "revenue (own test buyers not filtered)"} />
               <Stat tone="bad" value={`${hbar(ledger.all.cost)} ℏ`} label="spent on inputs" />
               <Stat tone="ok" value={`${hbar(ledger.thirdParty.margin)} ℏ`} label="margin" />
               <Stat tone="ok" value={`${ledger.all.entries}`} label="book entries (all, incl. our tests)" />
