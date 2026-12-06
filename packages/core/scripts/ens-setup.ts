@@ -80,13 +80,16 @@ if (registry === zeroAddress) {
 
 for (const s of subnames) {
   const name = `${s.label}.${parent}`;
-  const exists = registry !== zeroAddress && (await getOwner(pub, { name } as never).catch(() => null)) !== null;
+  const subOwner = registry === zeroAddress ? null : await getOwner(pub, { name } as never).catch(() => null);
+  const exists = !!subOwner && subOwner !== zeroAddress; // getOwner returns the zero address for unregistered names
   if (!exists)
     await send(`create ${name}`, () =>
       createSubname(wallet, { registryAddress: registry, label: s.label, owner: owner.address, subregistryAddress: zeroAddress, resolverAddress: resolver, roleBitmap: BigInt(`0x${"1".repeat(64)}`) }),
     );
   const current = await pub.getEnsAddress({ name }).catch(() => null);
-  if (current?.toLowerCase() !== s.addr.toLowerCase() || s.label === "radar")
+  const pqHash = s.texts.find((t) => t.key === "pq.pubkey")?.value;
+  const pqDone = !pqHash || (await readQReady(pub, name))?.pubkeyHash === pqHash;
+  if (current?.toLowerCase() !== s.addr.toLowerCase() || !pqDone)
     await send(`records of ${name}: addr ${s.addr} + ${s.texts.map((t) => t.key).join(", ")}`, () =>
       setRecords(wallet, { name, resolverAddress: resolver, coins: [{ coin: 60, value: s.addr }], texts: s.texts }),
     );
