@@ -1,0 +1,121 @@
+{
+ "res": {
+  "eip155:1": {
+   "unique": 6,
+   "eoa": 6,
+   "contract": 0,
+   "exposed": 2,
+   "usdcAll": 127.23927,
+   "usdcExposed": 127.23927,
+   "fail": 0
+  },
+  "eip155:10": {
+   "unique": 9,
+   "eoa": 9,
+   "contract": 0,
+   "exposed": 0,
+   "usdcAll": 0.514,
+   "usdcExposed": 0,
+   "fail": 0
+  },
+  "eip155:480": {
+   "unique": 17,
+   "eoa": 16,
+   "contract": 1,
+   "exposed": 0,
+   "usdcAll": 0.005,
+   "usdcExposed": 0,
+   "fail": 0
+  },
+  "eip155:56": {
+   "unique": 16,
+   "eoa": 15,
+   "contract": 1,
+   "exposed": 6,
+   "usdcAll": 0,
+   "usdcExposed": 0,
+   "fail": 0
+  },
+  "eip155:42220": {
+   "unique": 6,
+   "eoa": 6,
+   "contract": 0,
+   "exposed": 0,
+   "usdcAll": 5.666724,
+   "usdcExposed": 0,
+   "fail": 0
+  },
+  "eip155:43114": {
+   "unique": 25,
+   "eoa": 22,
+   "contract": 3,
+   "exposed": 2,
+   "usdcAll": 1.5520079999999998,
+   "usdcExposed": 0.837794,
+   "fail": 0
+  },
+  "eip155:143": {
+   "unique": 18,
+   "eoa": 18,
+   "contract": 0,
+   "exposed": 4,
+   "usdcAll": 24.516271,
+   "usdcExposed": 18.635771,
+   "fail": 0
+  },
+  "eip155:1329": {
+   "unique": 11,
+   "eoa": 10,
+   "contract": 1,
+   "exposed": 1,
+   "usdcAll": 2.1639999999999997,
+   "usdcExposed": 1.896,
+   "fail": 0
+  },
+  "eip155:137": {
+   "unique": 169,
+   "eoa": 165,
+   "contract": 4,
+   "exposed": 26,
+   "usdcAll": 5098.409611000005,
+   "usdcExposed": 5083.264067,
+   "fail": 0
+  },
+  "eip155:42161": {
+   "unique": 139,
+   "eoa": 133,
+   "contract": 6,
+   "exposed": 20,
+   "usdcAll": 3867.481223000004,
+   "usdcExposed": 3691.6695430000004,
+   "fail": 0
+  },
+  "eip155:5042": {
+   "unique": 39,
+   "eoa": 0,
+   "contract": 0,
+   "exposed": 0,
+   "usdcAll": 0,
+   "usdcExposed": 0,
+   "fail": 39
+  },
+  "eip155:8453": {
+   "unique": 1683,
+   "eoa": 1607,
+   "contract": 76,
+   "exposed": 737,
+   "usdcAll": 94903.79147699998,
+   "usdcExposed": 63153.40498899987,
+   "fail": 0
+  }
+ },
+ "T": {
+  "unique": 2138,
+  "eoa": 2007,
+  "contract": 92,
+  "exposed": 798,
+  "usdcAll": 104031.339584,
+  "usdcExposed": 72076.94743399987,
+  "fail": 39
+ }
+}
