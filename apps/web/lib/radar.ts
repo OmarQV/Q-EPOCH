@@ -1,8 +1,8 @@
 // Server-side RADAR wiring: Hedera operator, HCS books, ML-DSA signing key and chain clients.
 import { AccountId, Client, PrivateKey } from "@hiero-ledger/sdk";
-import { createPublicClient, http, type PublicClient } from "viem";
+import { createPublicClient, http, type Address, type PublicClient } from "viem";
 import { base, sepolia } from "viem/chains";
-import { generatePqKeys, submitEntry, type BookEntry, type PqKeys, type ScanDeps } from "@qepoch/core";
+import { gateMembership, generatePqKeys, submitEntry, type BookEntry, type PqKeys, type ScanDeps } from "@qepoch/core";
 
 function need(name: string): string {
   const v = process.env[name];
@@ -33,8 +33,11 @@ export function radarPq(): PqKeys {
 }
 
 export function scanDeps(): ScanDeps {
+  const ens = createPublicClient({ chain: sepolia, transport: http(process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com") }) as PublicClient;
+  const gate = process.env.BLOX_ACCOUNT_ADDRESS as Address | undefined; // GATE account on Sepolia (pnpm gate setup)
   return {
-    ens: createPublicClient({ chain: sepolia, transport: http(process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com") }) as PublicClient,
+    ens,
+    gateActive: gate ? gateMembership(ens, gate) : undefined,
     payout: createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL || "https://base-rpc.publicnode.com") }) as PublicClient,
     usdc: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
   };

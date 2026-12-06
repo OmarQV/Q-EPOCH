@@ -47,6 +47,12 @@ describe("RADAR scan", () => {
     expect(ok.signals.qReady).toBe(true);
     expect(ok.score).toBe(65);
 
+    const gated = await scanAgent({ name: "radar.qepoch.eth" }, { ...deps({ texts: qready, nonce: 0 }), gateActive: async (a) => a === addr });
+    expect(gated.signals.gateActive).toBe(true);
+    expect(gated.score).toBe(75);
+    const gateDown = await scanAgent({ name: "radar.qepoch.eth" }, { ...deps({ texts: qready, nonce: 0 }), gateActive: async () => Promise.reject(new Error("rpc")) });
+    expect(gateDown.signals.gateActive).toBe(false);
+
     const wrong = deps({ texts: { ...qready, [QREADY_KEYS.pubkey]: pqPubkeyHash(radar.publicKey) }, nonce: 0 });
     expect((await scanAgent({ name: "radar.qepoch.eth" }, wrong)).signals.qReady).toBe(false);
   });

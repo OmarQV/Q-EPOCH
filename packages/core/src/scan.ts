@@ -20,6 +20,7 @@ export interface ScanDeps {
   usdc?: Address; // USDC on the payout chain
   probeTls?: (host: string) => Promise<TlsResult>;
   fetchText?: (uri: string) => Promise<string>; // documents behind pq.pubkey.uri / pq.rotation (hcs:// or https://)
+  gateActive?: (address: Address) => Promise<boolean>; // the key signs through a GATE account (see gateMembership)
 }
 
 export interface ScanReport {
@@ -60,7 +61,7 @@ export async function scanAgent(target: ScanTarget, deps: ScanDeps, scanner = "r
     qReady: !!record && pqKeyVerified,
     epoch: record?.epoch ?? 1,
     rotationValid,
-    gateActive: false, // shortcut: set from the Bloxchain account once GATE exists (F5)
+    gateActive: address && deps.gateActive ? await deps.gateActive(address).catch(() => false) : false,
     pqKeyVerified,
   };
   const { score, breakdown } = readinessScore(signals);
