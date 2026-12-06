@@ -1,16 +1,17 @@
 "use client";
 // "Connect via MCP" button + side drawer: pick an agent, copy its config, ask it something.
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../lib/i18n";
 
-type Client = { id: string; name: string; color: string; mark: string; where: string; snippet: (url: string) => string };
+type Client = { id: string; name: string; icon: string; where: string; snippet: (url: string) => string };
 const CLIENTS: Client[] = [
-  { id: "claude-code", name: "Claude Code", color: "#d97757", mark: "✳", where: "terminal", snippet: (u) => `claude mcp add --transport http qepoch ${u}` },
-  { id: "claude", name: "Claude Desktop", color: "#c4623f", mark: "C", where: "Settings → Connectors → Add custom connector", snippet: (u) => u },
-  { id: "codex", name: "Codex", color: "#111111", mark: "◎", where: "~/.codex/config.toml", snippet: (u) => `[mcp_servers.qepoch]\nurl = "${u}"` },
-  { id: "cursor", name: "Cursor", color: "#2b2b2b", mark: "▲", where: ".cursor/mcp.json", snippet: (u) => JSON.stringify({ mcpServers: { qepoch: { url: u } } }, null, 2) },
-  { id: "vscode", name: "VS Code", color: "#0078d4", mark: "⌘", where: ".vscode/mcp.json", snippet: (u) => JSON.stringify({ servers: { qepoch: { type: "http", url: u } } }, null, 2) },
-  { id: "gemini", name: "Gemini CLI", color: "#4285f4", mark: "✦", where: "~/.gemini/settings.json", snippet: (u) => JSON.stringify({ mcpServers: { qepoch: { httpUrl: u } } }, null, 2) },
+  { id: "claude-code", name: "Claude Code", icon: "/mcp/claude-code.png", where: "terminal", snippet: (u) => `claude mcp add --transport http qepoch ${u}` },
+  { id: "claude", name: "Claude Desktop", icon: "/mcp/claude.svg", where: "Settings → Connectors → Add custom connector", snippet: (u) => u },
+  { id: "codex", name: "Codex", icon: "/mcp/codex.png", where: "~/.codex/config.toml", snippet: (u) => `[mcp_servers.qepoch]\nurl = "${u}"` },
+  { id: "cursor", name: "Cursor", icon: "/mcp/cursor.svg", where: ".cursor/mcp.json", snippet: (u) => JSON.stringify({ mcpServers: { qepoch: { url: u } } }, null, 2) },
+  { id: "vscode", name: "VS Code", icon: "/mcp/vscode.png", where: ".vscode/mcp.json", snippet: (u) => JSON.stringify({ servers: { qepoch: { type: "http", url: u } } }, null, 2) },
+  { id: "gemini", name: "Gemini CLI", icon: "/mcp/gemini-cli.svg", where: "~/.gemini/settings.json", snippet: (u) => JSON.stringify({ mcpServers: { qepoch: { httpUrl: u } } }, null, 2) },
 ];
 
 export function McpPanel() {
@@ -35,7 +36,7 @@ export function McpPanel() {
   return (
     <>
       <button type="button" className="btn-mcp" onClick={() => setOpen(true)}>
-        <span className="mcp-dot" /> {t("mcp.button")}
+        <Image className="mcp-mark" src="/mcp/mcp.svg" alt="" width={17} height={17} unoptimized /> {t("mcp.button")}
       </button>
       <div className={`drawer-veil ${open ? "open" : ""}`} onClick={() => setOpen(false)} />
       <aside className={`drawer ${open ? "open" : ""}`} aria-hidden={!open} aria-label={t("mcp.title")}>
@@ -56,9 +57,7 @@ export function McpPanel() {
         <div className="clients">
           {CLIENTS.map((c) => (
             <button key={c.id} type="button" className={`client ${pick.id === c.id ? "on" : ""}`} onClick={() => setPick(c)}>
-              <span className="client-logo" style={{ background: c.color }}>
-                {c.mark}
-              </span>
+              <Image className="client-logo" src={c.icon} alt="" width={34} height={34} unoptimized />
               {c.name}
             </button>
           ))}
