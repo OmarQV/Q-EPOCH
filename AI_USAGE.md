@@ -11,6 +11,7 @@ ETHGlobal allows AI tools if their use is attributed. This file is updated as th
 | Claude Code (Anthropic) | GATE (F5): Bloxchain integration from the official SDK docs, gate policy helpers and tests, the `pnpm gate` script, RADAR's gate signal | `packages/core/src/gate.ts`, `packages/core/scripts/gate.ts`, `packages/core/test/gate.test.ts`, `apps/web/lib/radar.ts` |
 | Claude Code (Anthropic) | Web panel (F6): scanner animation, EN/ES copy, in-browser migrate wizard and `/api/migrate`, GATE flow demo, light theme from the team's logo | `apps/web/app/**`, `apps/web/lib/{panel,i18n}.ts*` |
 | OpenAI Codex | Sourced official MCP and client brand images and integrated them into the connection drawer | `apps/web/app/components/McpPanel.tsx`, `apps/web/app/globals.css`, `apps/web/public/mcp/` |
+| OpenAI Codex | Checked the README against the demo, clarified census and testnet claims, and added the existing Vitalik scan capture | `README.md`, `docs/img/vitalik-readiness-scan.png` |
 
 The connection instructions use product identifiers from [MCP](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/favicon.svg), [Anthropic](https://www.anthropic.com/press-kit), [Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), [OpenAI Codex](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt), [Cursor](https://cursor.com/brand), [Microsoft Visual Studio Code](https://code.visualstudio.com/brand), and [Gemini CLI](https://geminicli.com/brand-kit/). The artwork belongs to its respective owners.
 

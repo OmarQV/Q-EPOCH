@@ -7,25 +7,27 @@
 
 [**Live app →** q-epoch.vercel.app](https://q-epoch.vercel.app) · [MCP server](#use-it-from-your-agent-mcp) · [On-chain proof](#sponsor-integrations-live-on-testnets) · Built from scratch at [ETHGlobal Agentic Markets](https://ethglobal.com/events/agenticmarkets) (Dec 2026, Classic track)
 
-![Q-EPOCH panel: scan any agent by ENS name or address](docs/img/panel.jpg)
+![Q-EPOCH RADAR scanning vitalik.eth: 0 out of 100, an exposed classical key, and no published post-quantum key](docs/img/vitalik-readiness-scan.png)
+
+*Live demo capture on Dec 6, 2026. RADAR scored `vitalik.eth` 0/100 and flagged an exposed classical key with $81.82 in USDC on Base at the time of the scan.*
 
 ## Try it in 60 seconds
 | What | Where | Wallet? |
 |---|---|---|
-| **Scan** any agent by ENS name or `0x` address: 0–100 score, exposed key, $ at risk, PQ key, rotation, GATE | [q-epoch.vercel.app](https://q-epoch.vercel.app) | No |
+| **Scan `vitalik.eth`** from the scanner presets, or enter an ENS name or `0x` address for a free readiness score and breakdown | [q-epoch.vercel.app](https://q-epoch.vercel.app) | No |
 | **GATE demo**: Alice pays through a Bloxchain account; pick her key and the payee, see the on-chain decision | [#demo](https://q-epoch.vercel.app/#demo) | No |
-| **Migrate** your own wallet to an ML-DSA-65 key: real Epoch Rotation Statement, published on Hedera | [#migrate](https://q-epoch.vercel.app/#migrate) | Yes (signs a message, no gas) |
+| **Try MIGRATE** with your wallet: sign an Epoch Rotation Statement with the current key and a new ML-DSA-65 key, then publish it to Hedera | [#migrate](https://q-epoch.vercel.app/#migrate) | Yes (message signature) |
 | **Ask from your agent** (Claude, Codex, Cursor, VS Code, Gemini) | `claude mcp add --transport http qepoch https://q-epoch.vercel.app/api/mcp` | No |
 | **Buy the signed report** for 1 HBAR over x402 | `pnpm pay-scan "https://q-epoch.vercel.app/api/scan?name=alice.qepoch.eth"` | Hedera testnet account |
 
 ## The problem
-AI agents already pay each other (x402). Their **servers** are moving to post-quantum TLS; their **wallets** are not. When a large quantum computer arrives, every wallet whose public key is on-chain can be drained, and an agent can't wait for a human to click "update".
+AI agents already pay each other over x402. Post-quantum TLS protects transport, while most payout wallets in our sample still use classical signing keys. An exposed classical public key is a migration priority once quantum computers can attack the signature scheme. Agents need a way to identify exposure and rotate keys while preserving their identity.
 
-Census of the public x402 Bazaar catalog, **snapshot Dec 5, 2026** (20,000+ paid agent services, 15 networks):
+Census of the public x402 Bazaar catalog, **snapshot Dec 5, 2026** (20,000+ cataloged paid services, 15 networks). We identified 2,517 payout wallets and tried 2,777 HTTPS hosts. Of those hosts, 2,627 returned a TLS result.
 
 | Measurement | Result |
 |---|---|
-| Agent servers that already negotiate post-quantum TLS (`X25519MLKEM768`) | **91.4%** of 2,777 |
+| Agent servers that already negotiate post-quantum TLS (`X25519MLKEM768`) | **91.4%** (2,402 of 2,627 reachable hosts) |
 | Agent payout wallets still on classical keys (ECDSA / Ed25519) | **≥ 94.8%** of 2,517 |
 | Payout wallets whose public key is already exposed | **46.8%** |
 | Share of USDC on EVM chains sitting in exposed wallets | **69.3%** |
@@ -47,20 +49,20 @@ flowchart LR
 | Module | Does | Built on |
 |---|---|---|
 | **RADAR** measures | Public 0–100 Readiness Score for any agent. Free preview; the ML-DSA-65-signed report is sold over x402 and every sale is booked on HCS | Hedera x402, HCS, ENS reads |
-| **MIGRATE** rotates | Pause → settle pending payments (nothing paid twice) → Epoch Rotation Statement signed by the **old** and the **new** key → move funds → update ENS. Same name, new key | ENS text records, HCS documents |
+| **MIGRATE** rotates | The full demo pauses payouts, reconciles pending payments, signs an Epoch Rotation Statement with both keys, moves funds and updates ENS. The browser flow signs and publishes the rotation on HCS without transferring funds | ENS text records, HCS documents |
 | **GATE** enforces | A governed account whose payee whitelist is rebuilt from ENS (only Q-READY names) and whose signing role belongs only to the agent's current-epoch key | Bloxchain `BasicAccount` |
 
 ### The protocol (four rules, all tested)
 | Rule | What it defines | Code |
 |---|---|---|
-| **P1 · Q-READY Record** | ENS text records `pq.alg`, `pq.pubkey` (keccak256 of the ML-DSA key), `pq.pubkey.uri`, `pq.epoch`, `pq.rotation`, `pq.score`. A bare address without ENS records is recognized by its signed rotation on HCS | [`ens.ts`](packages/core/src/ens.ts) |
-| **P2 · Epoch Rotation Statement** | Canonical bytes signed by the old key (authorizes) and the new ML-DSA-65 key (proves possession): nobody can hijack a migration with only one of them | [`rotation.ts`](packages/core/src/rotation.ts) |
-| **P3 · Readiness Score** | Base 35; exposed key −35; money at risk up to −20; PQ TLS +10; Q-READY +30; verified rotation +15; GATE +10. Anyone can recompute it | [`score.ts`](packages/core/src/score.ts) |
+| **P1 · Q-READY Record** | ENS text records `pq.alg`, `pq.pubkey` (keccak256 of the ML-DSA key), `pq.pubkey.uri`, `pq.epoch`, `pq.rotation`, `pq.score`. RADAR can also recognize a bare address through a verified HCS rotation | [`ens.ts`](packages/core/src/ens.ts) |
+| **P2 · Epoch Rotation Statement** | Canonical bytes signed by the old key (authorizes) and the new ML-DSA-65 key (proves possession) | [`rotation.ts`](packages/core/src/rotation.ts) |
+| **P3 · Readiness Score** | Starts at 35 and deducts 35 for key exposure plus up to 20 for value at risk. Verified signals add up to 10 for PQ TLS, 30 for Q-READY, 15 for rotation and 10 for GATE. The result is clamped to 0–100. | [`score.ts`](packages/core/src/score.ts) |
 | **P4 · Gate Policy** | "Only pay Q-READY counterparties", enforced on-chain | [`gate.ts`](packages/core/src/gate.ts) |
 
 ## Sponsor integrations (live on testnets)
-- **Hedera:** RADAR is a self-funding agent. It sells scans via x402 (1 HBAR, [`/api/scan`](https://q-epoch.vercel.app/api/scan?name=alice.qepoch.eth)), keeps its books on HCS ([`qepoch-books` 0.0.11761162](https://hashscan.io/testnet/topic/0.0.11761162/messages)) and publishes ML-DSA keys and rotation statements on HCS ([`qepoch-keys` 0.0.11761568](https://hashscan.io/testnet/topic/0.0.11761568/messages)). Visitors who migrate in the browser get their rotation published there too.
-- **ENS (Sepolia):** Q-READY text records on [`alice.qepoch.eth`](https://sepolia.app.ens.domains/alice.qepoch.eth?tab=records), [`bob.qepoch.eth`](https://sepolia.app.ens.domains/bob.qepoch.eth?tab=records) and [`radar.qepoch.eth`](https://sepolia.app.ens.domains/radar.qepoch.eth?tab=records) give each agent an identity that survives key rotations. Nothing is hard-coded: the app resolves every name live.
+- **Hedera:** RADAR offers signed scans via x402 (1 HBAR, [`/api/scan`](https://q-epoch.vercel.app/api/scan?name=alice.qepoch.eth)), keeps its books on HCS ([`qepoch-books` 0.0.11761162](https://hashscan.io/testnet/topic/0.0.11761162/messages)) and publishes ML-DSA keys and rotation statements on HCS ([`qepoch-keys` 0.0.11761568](https://hashscan.io/testnet/topic/0.0.11761568/messages)). Visitors who migrate in the browser get their rotation published there too.
+- **ENS (Sepolia):** Q-READY text records on [`alice.qepoch.eth`](https://sepolia.app.ens.domains/alice.qepoch.eth?tab=records), [`bob.qepoch.eth`](https://sepolia.app.ens.domains/bob.qepoch.eth?tab=records) and [`radar.qepoch.eth`](https://sepolia.app.ens.domains/radar.qepoch.eth?tab=records) preserve the agents’ names across rotation. Alice and RADAR publish post-quantum records. Bob is the classical baseline.
 - **Bloxchain (Sepolia):** GATE is a `BasicAccount` minted from the official `BasicFactory` ([`0xC2fC…D5cC`](https://sepolia.etherscan.io/address/0xC2fCd4d08B1bAb88113dC62B8318801E4f31D5cC)). The owner is a human guardian. The whitelist for `qepochPay()` is the set of Q-READY ENS names, read live. Only the agent's current-epoch key holds the `QEPOCH_AGENT` signing role (`pnpm gate setup`, `pnpm gate pay <label>`):
 
 | Scene | Result on-chain |
@@ -83,10 +85,9 @@ RADAR reads the same role (`hasRole`, a public view) for the score's GATE signal
 The panel's **Connect via MCP** drawer has copy-paste config for Claude Code, Claude Desktop, Codex, Cursor, VS Code and Gemini CLI.
 
 ## Economic model
-- **Revenue:** RADAR sells the signed readiness report for **1 HBAR** per scan over x402. Buyers are agents that want to check a counterparty before paying it.
-- **Costs:** HCS fees for the books and the key documents, and paid inputs RADAR buys. Each one is a `cost` entry on the same HCS topic.
-- **Books are public:** every sale and every cost is an HCS message, so revenue, cost and margin are auditable on HashScan. The panel recomputes them live and **excludes our own test buyers** (`OWN_HEDERA_ACCOUNTS`) from revenue.
-- **Free tier:** the preview score (web, MCP) is free; only the signed report is paid. In-browser migrations are paid by RADAR (≈ $0.001 of testnet HBAR each) as customer acquisition.
+- **Pricing:** web and MCP score previews are free. A signed RADAR report costs **1 HBAR** on Hedera testnet via x402.
+- **Observed in the demo:** the team’s test buyer paid for reports end to end, and those payments appear in the [HCS books](https://hashscan.io/testnet/topic/0.0.11761162/messages). The panel excludes our buyer accounts (`OWN_HEDERA_ACCOUNTS`) and showed **0 HBAR in third-party revenue** at the time of review.
+- **Operating costs:** RADAR pays Hedera publication fees. A paid third-party input is still pending. The books support recording input costs and computing margin.
 
 ## Run it locally
 Requires Node ≥ 24 and pnpm 10.
@@ -120,9 +121,9 @@ pnpm --dir apps/web dev       # panel at http://localhost:3000
 - **Libraries:** `viem`, `@noble/post-quantum` (ML-DSA-65), `@ensdomains/ensjs`, `@hiero-ledger/sdk`, `@x402/*` (Hedera scheme), `@bloxchain/sdk` and `@bloxchain/contracts` (official factory, no custom contract), Next.js, vitest.
 
 ## Honest limits
-- **Quantum-ready, not quantum-proof.** Classical signatures still authorize today's transactions; ML-DSA-65 is what keeps the agent's identity and migration safe after Q-day.
-- **Testnets only** (Sepolia, Hedera testnet).
-- The web GATE demo reads the account's live state. The real payments are the transactions linked above; we don't put an agent's keys on a web server.
+- Classical signatures still authorize today’s transactions. ML-DSA-65 verifies post-quantum signatures in the application’s rotation and report flows.
+- Payments, HCS publishing and on-chain demonstrations use Sepolia and Hedera testnet. RADAR can read public mainnet data, including the Base balance in the `vitalik.eth` example.
+- The web GATE demo reads the account’s live state. The linked Sepolia transactions are the execution evidence. The browser migration flow generates the new ML-DSA-65 key locally.
 - The census is a dated snapshot, not a live feed.
 
 ## License
