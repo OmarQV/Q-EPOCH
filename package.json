@@ -13,7 +13,9 @@
     "typecheck": "pnpm -r typecheck",
     "census": "tsx packages/core/scripts/census.ts",
     "ens:setup": "tsx packages/core/scripts/ens-setup.ts",
-    "hedera:topic": "tsx packages/core/scripts/hedera-create-topic.ts"
+    "hedera:topic": "tsx packages/core/scripts/hedera-create-topic.ts",
+    "hedera:buyer": "tsx packages/core/scripts/hedera-create-buyer.ts",
+    "pay-scan": "tsx packages/core/scripts/pay-scan.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
