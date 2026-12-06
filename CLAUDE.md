@@ -32,4 +32,4 @@
 - Keep `AI_USAGE.md` updated whenever AI writes or changes a file.
 
 ## Before the final submission
-Follow the checklist in `docs/specs/rules/01_REGLAS_MAESTRAS_COMMITS_Y_ENTREGA.md` §10.
+Follow the checklist in `docs/specs/01_REGLAS_MAESTRAS_COMMITS_Y_ENTREGA.md` §10.
