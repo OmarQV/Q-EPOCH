@@ -19,6 +19,14 @@ function walletAccount(address: Address): LocalAccount {
   return { address, type: "local", signMessage: ({ message }) => wallet.signMessage({ account: address, message }) } as LocalAccount;
 }
 
+// PKCS#8 PrivateKeyInfo for ML-DSA-65 in seed form (OID 2.16.840.1.101.3.4.3.18), the PEM OpenSSL 3.5+ reads.
+const PKCS8_MLDSA65_SEED = [0x30, 0x34, 0x02, 0x01, 0x00, 0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12, 0x04, 0x22, 0x80, 0x20];
+export function mldsaPem(seed: Uint8Array, comment: string): string {
+  const der = Uint8Array.from([...PKCS8_MLDSA65_SEED, ...seed]);
+  const b64 = btoa(String.fromCharCode(...der)).replace(/.{64}/g, "$&\n");
+  return `${comment}\n-----BEGIN PRIVATE KEY-----\n${b64}\n-----END PRIVATE KEY-----\n`;
+}
+
 export function Migrate() {
   const { t } = useI18n();
   const [addr, setAddr] = useState<Address | null>(null);
@@ -66,8 +74,9 @@ export function Migrate() {
     });
 
   function downloadSeed() {
-    const blob = new Blob([JSON.stringify({ alg: PQ_ALG, seed: bytesToHex(pq!.seed), agent, epoch: 2 }, null, 2)], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "qepoch-mldsa65-epoch2.json" });
+    const label = (agent.trim() || addr!).replace(/[^a-zA-Z0-9.-]/g, "_");
+    const blob = new Blob([mldsaPem(pq!.seed, `Q-EPOCH ML-DSA-65 private key · agent ${agent.trim() || addr} · epoch 2`)], { type: "application/x-pem-file" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `qepoch-${label}-epoch2.pem` });
     a.click();
     URL.revokeObjectURL(a.href);
   }
