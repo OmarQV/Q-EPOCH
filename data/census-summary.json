@@ -1,0 +1,93 @@
+{
+  "snapshot": "2026-12-05",
+  "wallets": 2517,
+  "exposedWallets": 1177,
+  "exposedPct": 46.8,
+  "classicalWallets": 2386,
+  "classicalPct": 94.8,
+  "evm": {
+    "networks": 12,
+    "wallets": 2138,
+    "eoaPct": 95.6,
+    "exposedEoaPct": 39.8,
+    "usdcTotal": 104031,
+    "usdcExposed": 72077,
+    "usdcExposedPct": 69.3,
+    "failed": 39
+  },
+  "ed25519": {
+    "solana": 354,
+    "algorand": 16,
+    "stellar": 8,
+    "hedera": 1
+  },
+  "tls": {
+    "pq": 2402,
+    "nopq": 225,
+    "err": 150,
+    "hosts": 2777,
+    "pqPct": 91.4
+  },
+  "byNetwork": {
+    "eip155:1": {
+      "wallets": 6,
+      "exposed": 2,
+      "usdcExposed": 127
+    },
+    "eip155:10": {
+      "wallets": 9,
+      "exposed": 0,
+      "usdcExposed": 0
+    },
+    "eip155:480": {
+      "wallets": 17,
+      "exposed": 0,
+      "usdcExposed": 0
+    },
+    "eip155:56": {
+      "wallets": 16,
+      "exposed": 6,
+      "usdcExposed": 0
+    },
+    "eip155:42220": {
+      "wallets": 6,
+      "exposed": 0,
+      "usdcExposed": 0
+    },
+    "eip155:43114": {
+      "wallets": 25,
+      "exposed": 2,
+      "usdcExposed": 1
+    },
+    "eip155:143": {
+      "wallets": 18,
+      "exposed": 4,
+      "usdcExposed": 19
+    },
+    "eip155:1329": {
+      "wallets": 11,
+      "exposed": 1,
+      "usdcExposed": 2
+    },
+    "eip155:137": {
+      "wallets": 169,
+      "exposed": 26,
+      "usdcExposed": 5083
+    },
+    "eip155:42161": {
+      "wallets": 139,
+      "exposed": 20,
+      "usdcExposed": 3692
+    },
+    "eip155:5042": {
+      "wallets": 39,
+      "exposed": 0,
+      "usdcExposed": 0
+    },
+    "eip155:8453": {
+      "wallets": 1683,
+      "exposed": 737,
+      "usdcExposed": 63153
+    }
+  }
+}

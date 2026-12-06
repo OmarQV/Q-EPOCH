@@ -4,11 +4,14 @@
   "description": "Open protocol that measures, migrates and enforces post-quantum readiness for AI agents.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "census": "tsx packages/core/scripts/census.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
