@@ -44,7 +44,8 @@ Three modules implement it:
 |---|---|
 | `docs/specs/` | Specs, plans and rules that drive the build (published as required by the event's AI rules) |
 | `research/` | Dec 5 census scripts and result summaries |
-| `packages/core/` | `@qepoch/core`: protocol SDK + RADAR |
+| `packages/core/` | `@qepoch/core`: protocol SDK (`pq`, `rotation`, `score`) + RADAR (`census`) |
+| `data/census-summary.json` | Dec 5 census summary, regenerated with `pnpm census` |
 | `AI_USAGE.md` | Where and how AI tools were used |
 
 ## License
