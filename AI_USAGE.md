@@ -10,6 +10,7 @@ ETHGlobal allows AI tools if their use is attributed. This file is updated as th
 | Claude Code (Anthropic) | F2–F4: ENS setup script, Hedera x402 scan endpoint and HCS books, hcs:// documents, MIGRATE flow and script, web app scaffold | `packages/core/src/{ens,books,scan,hcs,migrate}.ts`, `packages/core/scripts/**`, `apps/web/**` |
 | Claude Code (Anthropic) | GATE (F5): Bloxchain integration from the official SDK docs, gate policy helpers and tests, the `pnpm gate` script, RADAR's gate signal | `packages/core/src/gate.ts`, `packages/core/scripts/gate.ts`, `packages/core/test/gate.test.ts`, `apps/web/lib/radar.ts` |
 | Claude Code (Anthropic) | Web panel (F6): scanner animation, EN/ES copy, in-browser migrate wizard and `/api/migrate`, GATE flow demo, light theme from the team's logo | `apps/web/app/**`, `apps/web/lib/{panel,i18n}.ts*` |
+| Claude Code (Anthropic) | Bloxchain builder feedback file, written from the team's feedback form answers | `FEEDBACK.md` |
 | OpenAI Codex | Sourced official MCP and client brand images and integrated them into the connection drawer | `apps/web/app/components/McpPanel.tsx`, `apps/web/app/globals.css`, `apps/web/public/mcp/` |
 | OpenAI Codex | Checked the README against the demo, clarified census and testnet claims, and added the existing Vitalik scan capture | `README.md`, `docs/img/vitalik-readiness-scan.png` |
 
